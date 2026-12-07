@@ -1,0 +1,11 @@
+{
+  "name": "easylease",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Leasing intelligence, office test-fit and transparent budget planning demo",
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check server.cjs && node --check dist/app.js && node --check dist/buildings.js && node --check dist/flow.js && node --check dist/planner.js && node --check dist/scene.js"
+  },
+  "engines": {"node": ">=20"}
+}

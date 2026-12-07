@@ -1,0 +1,8 @@
+.env
+.env.*
+.openai
+.git
+node_modules
+*.tar.gz
+*.log
+agent
