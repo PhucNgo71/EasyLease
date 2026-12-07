@@ -1,0 +1,46 @@
+# EasyLease
+
+Nền tảng demo hỗ trợ quyết định thuê bất động sản: thông tin có nguồn, lựa chọn mặt bằng, test-fit sơ bộ và ngân sách có công thức.
+
+## Chạy tại máy
+
+Cần Node.js 20 trở lên. Không có dependency cần cài đặt.
+
+```sh
+node server.cjs
+```
+
+Mở http://127.0.0.1:5173. Có thể dùng `npm start` và `npm run check` nếu máy có npm.
+
+## Các luồng hiện có
+
+- Văn phòng: brief → chọn tòa nhà → chọn mặt bằng mẫu → test-fit → budget → tải proposal HTML, có thể in thành PDF.
+- Giao diện sáu bước có thể quay lại; khi đổi brief/mặt bằng, cần tính lại phương án trước khi tiếp tục. Có màn rà soát proposal và các thông tin landlord chưa xác minh.
+- Bốn tòa nhà: The Hallmark, The METT, Deutsches Haus và The Nexus. Thông số và hình ảnh tham khảo có liên kết nguồn.
+- Landlord/Rental: chỉnh diện tích và trạng thái giả lập, lưu trên trình duyệt của người dùng.
+- Google Maps được nhúng trực tiếp; mô hình 3D riêng là hình khối minh họa, không trích xuất mesh hay tile từ Google.
+- Kho logistics: tạo và tải brief vận hành, theo dõi các thông tin cần xác minh. Chưa kết nối nguồn cung hoặc tính ngân sách công nghiệp.
+
+## Giới hạn dữ liệu
+
+Giá, tình trạng thuê và layout không phải dữ liệu được landlord xác nhận. Mặt bằng demo có lõi cố định 12%; test-fit dùng quy tắc hình học và không thay thế hồ sơ thiết kế hoặc kiểm tra kỹ thuật/PCCC. Chưa có backend, đăng nhập hay workflow gửi yêu cầu thực tế.
+
+Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại từ VNA; mức APAC 1.550 USD/m² từ JLL. Nguồn, phạm vi và công thức được công khai trong ứng dụng. Hệ số chất lượng, dự phòng, tỷ giá và biên độ là giả định của công cụ. Không áp dụng benchmark office fit-out cho kho.
+
+## Cấu trúc
+
+- `dist/`: toàn bộ ứng dụng static, có thể host trực tiếp.
+- `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
+- `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
+- `dist/planner.js`: test-fit, budget và xuất proposal.
+- `dist/scene.js`: mô hình 3D minh họa trên Canvas.
+- `dist/corporate.css`: giao diện navy–trắng EasyLease.
+- `server.cjs`: server preview cục bộ, không dùng cho production.
+
+Ảnh và bản đồ thuộc các nhà cung cấp được dẫn nguồn; repository không bao gồm bản sao các ảnh đó. Không có API key cần thiết cho bản demo.
+
+## Deploy trên Vercel
+
+Import repository với framework `Other`, thư mục gốc repository và Output Directory `dist`. Không cần install hoặc build; `vercel.json` đã khai báo các thiết lập này. Bản demo chỉ phục vụ static files và không cần biến môi trường.
+
+Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHub/Vercel. Module Agent đang được tạm gác và không có trong bản deploy này.
