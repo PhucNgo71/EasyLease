@@ -1,0 +1,67 @@
+// Gợi ý mức đáp ứng nhu cầu: đánh dấu từng mặt bằng ở bước 3 và cảnh báo ở bước rà soát proposal
+// khi test-fit chưa đủ bàn/phòng. Chỉ đọc dữ liệu, không thay đổi luồng của app.js / planner.js / journey.js.
+(()=>{
+  const get=id=>document.getElementById(id);
+
+  function currentBrief(){
+    try{
+      const n=id=>Number(get(id)?.value);
+      const b={people:n('tf-people'),attendance:n('tf-attendance'),meet:n('tf-meet'),office:n('tf-office'),focus:n('tf-focus'),style:get('tf-style')?.value||'balanced'};
+      const lb=window.leasingBrief;
+      if(lb){if(Number.isFinite(+lb.people))b.people=+lb.people;if(Number.isFinite(+lb.attendance))b.attendance=+lb.attendance}
+      if(![b.people,b.attendance,b.meet,b.office,b.focus].every(Number.isFinite))return null;
+      return b;
+    }catch{return null}
+  }
+
+  function assess(area,brief){
+    try{if(!window.assessFit)return null;const p=window.assessFit(area,brief);return {fits:p.complete,desks:p.desks.length,desired:p.desired,rooms:p.rooms.length,needRooms:brief.meet+brief.office+brief.focus}}
+    catch{return null}
+  }
+
+  let busy=false;
+  function annotateCards(){
+    if(busy)return;busy=true;
+    try{
+      const brief=currentBrief();
+      document.querySelectorAll('#cards .card').forEach(card=>{
+        card.querySelector('.fit-hint')?.remove();
+        card.classList.remove('card-fits','card-short');
+        const area=parseFloat((card.querySelector('h3')?.textContent||'').replace(/\./g,'').replace(',','.'));
+        if(!brief||!area)return;
+        const r=assess(area,brief);if(!r)return;
+        const hint=document.createElement('p');
+        hint.className='fit-hint '+(r.fits?'fit-hint-ok':'fit-hint-short');
+        hint.textContent=r.fits
+          ?`Đáp ứng brief · ${r.desks}/${r.desired} bàn · ${r.rooms}/${r.needRooms} phòng`
+          :`Chưa đủ cho brief · ${r.desks}/${r.desired} bàn · ${r.rooms}/${r.needRooms} phòng`;
+        card.classList.add(r.fits?'card-fits':'card-short');
+        card.querySelector('.card-bottom')?.before(hint);
+      });
+    }finally{busy=false}
+  }
+
+  function warnReview(){
+    const cards=get('review-cards');if(!cards)return;
+    cards.parentElement.querySelector('.review-fit-warning')?.remove();
+    const status=get('fit-status');
+    if(!status||!status.classList.contains('fit-warning'))return;
+    const box=document.createElement('div');
+    box.className='review-fit-warning';box.setAttribute('role','alert');
+    const title=document.createElement('strong');title.textContent='Phương án chưa đáp ứng nhu cầu.';
+    const text=document.createElement('span');
+    text.textContent=` ${status.textContent} Proposal vẫn xuất được để tham khảo; nên quay lại bước Mặt bằng để chọn diện tích lớn hơn hoặc giảm yêu cầu.`;
+    box.append(title,text);
+    cards.before(box);
+  }
+
+  const cardsEl=get('cards');
+  if(cardsEl)new MutationObserver(annotateCards).observe(cardsEl,{childList:true});
+  ['intake-form','brief-form'].forEach(id=>get(id)?.addEventListener('submit',()=>setTimeout(annotateCards,0)));
+  get('brief-form')?.addEventListener('change',()=>setTimeout(annotateCards,0));
+  window.addEventListener('easylease-building-selected',()=>setTimeout(annotateCards,0));
+
+  const watchReview=()=>{const rc=get('review-cards');if(rc)new MutationObserver(warnReview).observe(rc,{childList:true});else setTimeout(watchReview,200)};
+  watchReview();
+  annotateCards();
+})();
