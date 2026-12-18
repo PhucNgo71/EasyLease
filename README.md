@@ -19,6 +19,10 @@ Mở http://127.0.0.1:5173. Có thể dùng `npm start` và `npm run check` nế
 - Bốn tòa nhà: The Hallmark, The METT, Deutsches Haus và The Nexus. Thông số và hình ảnh tham khảo có liên kết nguồn.
 - Landlord/Rental: chỉnh diện tích và trạng thái giả lập, lưu trên trình duyệt của người dùng.
 - Google Maps được nhúng trực tiếp; mô hình 3D riêng là hình khối minh họa, không trích xuất mesh hay tile từ Google.
+- Coworking: thuê theo ngày/tháng/năm (hot desk, chỗ cố định, phòng riêng), chọn gói nội thất Basic/Medium/Nâng cao, xem chi phí tạm tính và gửi yêu cầu giữ chỗ. Giá mẫu nằm trong `dist/coworking-data.js`.
+- Ưu tiên đàm phán: ở bước Proposal, khách chọn mức Bắt buộc/Ưu tiên/Linh hoạt cho 12 hạng mục ảnh hưởng giá thuê; kết quả đi kèm yêu cầu tư vấn và file proposal.
+- Gửi yêu cầu cho EasyLease: một form chung cho văn phòng, coworking và đặt lịch tham quan. Khai báo nơi nhận trong `dist/config.js` (`leadEndpoint`); để trống thì yêu cầu chỉ lưu trên trình duyệt.
+- Bước Mặt bằng ghi rõ từng phương án có đáp ứng brief (số bàn, số phòng) hay không; bước Proposal cảnh báo nếu test-fit chưa đạt.
 - Kho logistics: tạo và tải brief vận hành, theo dõi các thông tin cần xác minh. Chưa kết nối nguồn cung hoặc tính ngân sách công nghiệp.
 
 ## Giới hạn dữ liệu
@@ -33,6 +37,12 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 - `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
 - `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
 - `dist/planner.js`: test-fit, budget và xuất proposal.
+- `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline EasyLease.
+- `dist/coworking-data.js`, `dist/coworking.js`: bảng giá mẫu và tab Coworking.
+- `dist/lead.js`: form gửi yêu cầu chung.
+- `dist/negotiation.js`: ưu tiên đàm phán giá thuê.
+- `dist/fit-hint.js`: đánh giá mức đáp ứng brief của từng mặt bằng.
+- `dist/features.css`: giao diện cho các phần trên.
 - `dist/scene.js`: mô hình 3D minh họa trên Canvas.
 - `dist/corporate.css`: giao diện navy–trắng EasyLease.
 - `server.cjs`: server preview cục bộ, không dùng cho production.
