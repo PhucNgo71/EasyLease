@@ -72,8 +72,10 @@
   get('cw-send').onclick=()=>{
     const q=calc();if(!q)return;
     const zone=q.zone.options[q.zone.selectedIndex].text;
+    const pick=window.cwSelection?.();
     const lines=[`${q.plan.name} · ${q.seats} chỗ · ${q.qty} ${unitLabel[q.unit]}${q.start?' · từ '+q.start.split('-').reverse().join('/'):''}`,`Nội thất ${q.furn.name} · Khu vực: ${zone}`,`Tạm tính: ${vnd(q.total)} (gồm VAT giả định)`];
-    openLead({type:'coworking',title:'Giữ chỗ coworking.',intro:'EasyLease kiểm tra chỗ trống, xác nhận gói nội thất và gửi báo giá chính thức cho bạn.',lines,payload:{plan:q.plan.id,seats:q.seats,unit:q.unit,qty:q.qty,start:q.start,furniture:q.furn.id,zone:q.zone.value,estimateVND:Math.round(q.total)}});
+    lines.splice(1,0,pick?pick.text:'Vị trí: để EasyLease xếp chỗ');
+    openLead({type:'coworking',title:'Giữ chỗ coworking.',intro:'EasyLease kiểm tra chỗ trống, xác nhận gói nội thất và gửi báo giá chính thức cho bạn.',lines,payload:{plan:q.plan.id,seats:q.seats,unit:q.unit,qty:q.qty,start:q.start,furniture:q.furn.id,zone:q.zone.value,positions:pick?.ids||[],estimateVND:Math.round(q.total)}});
   };
 
   // Chuyển tab: dùng lại trạng thái "ngoài luồng văn phòng" của tab Kho rồi đổi nội dung

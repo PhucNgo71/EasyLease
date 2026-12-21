@@ -19,7 +19,7 @@ Mở http://127.0.0.1:5173. Có thể dùng `npm start` và `npm run check` nế
 - Bốn tòa nhà: The Hallmark, The METT, Deutsches Haus và The Nexus. Thông số và hình ảnh tham khảo có liên kết nguồn.
 - Landlord/Rental: chỉnh diện tích và trạng thái giả lập, lưu trên trình duyệt của người dùng.
 - Google Maps được nhúng trực tiếp; mô hình 3D riêng là hình khối minh họa, không trích xuất mesh hay tile từ Google.
-- Coworking: thuê theo ngày/tháng/năm (hot desk, chỗ cố định, phòng riêng), chọn gói nội thất Basic/Medium/Nâng cao, xem chi phí tạm tính và gửi yêu cầu giữ chỗ. Giá mẫu nằm trong `dist/coworking-data.js`.
+- Coworking: thuê theo ngày/tháng/năm (hot desk, chỗ cố định, phòng riêng), chọn vị trí trên sơ đồ mặt bằng (chỗ ngồi hoặc cả phòng), chọn gói nội thất Basic/Medium/Nâng cao, xem chi phí tạm tính và gửi yêu cầu giữ chỗ. Giá mẫu nằm trong `dist/coworking-data.js`.
 - Ưu tiên đàm phán: ở bước Proposal, khách chọn mức Bắt buộc/Ưu tiên/Linh hoạt cho 12 hạng mục ảnh hưởng giá thuê; kết quả đi kèm yêu cầu tư vấn và file proposal.
 - Gửi yêu cầu cho EasyLease: một form chung cho văn phòng, coworking và đặt lịch tham quan. Khai báo nơi nhận trong `dist/config.js` (`leadEndpoint`); để trống thì yêu cầu chỉ lưu trên trình duyệt.
 - Bước Mặt bằng ghi rõ từng phương án có đáp ứng brief (số bàn, số phòng) hay không; bước Proposal cảnh báo nếu test-fit chưa đạt.
@@ -39,6 +39,7 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 - `dist/planner.js`: test-fit, budget và xuất proposal.
 - `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline EasyLease.
 - `dist/coworking-data.js`, `dist/coworking.js`: bảng giá mẫu và tab Coworking.
+- `dist/coworking-layout.js`: sơ đồ chỗ ngồi coworking (vị trí, phòng, chỗ đã có người — dữ liệu mẫu ở đầu file).
 - `dist/lead.js`: form gửi yêu cầu chung.
 - `dist/negotiation.js`: ưu tiên đàm phán giá thuê.
 - `dist/fit-hint.js`: đánh giá mức đáp ứng brief của từng mặt bằng.
