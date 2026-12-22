@@ -19,6 +19,10 @@ Mở http://127.0.0.1:5173. Có thể dùng `npm start` và `npm run check` nế
 - Bốn tòa nhà: The Hallmark, The METT, Deutsches Haus và The Nexus. Thông số và hình ảnh tham khảo có liên kết nguồn.
 - Landlord/Rental: chỉnh diện tích và trạng thái giả lập, lưu trên trình duyệt của người dùng.
 - Google Maps được nhúng trực tiếp; mô hình 3D riêng là hình khối minh họa, không trích xuất mesh hay tile từ Google.
+- Coworking: thuê theo ngày/tháng/năm (hot desk, chỗ cố định, phòng riêng), chọn vị trí trên sơ đồ mặt bằng (chỗ ngồi hoặc cả phòng), chọn gói nội thất Basic/Medium/Nâng cao, xem chi phí tạm tính và gửi yêu cầu giữ chỗ. Giá mẫu nằm trong `dist/coworking-data.js`.
+- Ưu tiên đàm phán: ở bước Proposal, khách chọn mức Bắt buộc/Ưu tiên/Linh hoạt cho 12 hạng mục ảnh hưởng giá thuê; kết quả đi kèm yêu cầu tư vấn và file proposal.
+- Gửi yêu cầu cho EasyLease: một form chung cho văn phòng, coworking và đặt lịch tham quan. Khai báo nơi nhận trong `dist/config.js` (`leadEndpoint`); để trống thì yêu cầu chỉ lưu trên trình duyệt.
+- Bước Mặt bằng ghi rõ từng phương án có đáp ứng brief (số bàn, số phòng) hay không; bước Proposal cảnh báo nếu test-fit chưa đạt.
 - Kho logistics: tạo và tải brief vận hành, theo dõi các thông tin cần xác minh. Chưa kết nối nguồn cung hoặc tính ngân sách công nghiệp.
 
 ## Giới hạn dữ liệu
@@ -33,6 +37,13 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 - `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
 - `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
 - `dist/planner.js`: test-fit, budget và xuất proposal.
+- `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline EasyLease.
+- `dist/coworking-data.js`, `dist/coworking.js`: bảng giá mẫu và tab Coworking.
+- `dist/coworking-layout.js`: sơ đồ chỗ ngồi coworking theo Co-working Prototype Layout #12 (hot desk #9–#26, chỗ cố định #27–#38, phòng riêng 2 chỗ #1–#8; danh sách chỗ đã có người ở đầu file).
+- `dist/lead.js`: form gửi yêu cầu chung.
+- `dist/negotiation.js`: ưu tiên đàm phán giá thuê.
+- `dist/fit-hint.js`: đánh giá mức đáp ứng brief của từng mặt bằng.
+- `dist/features.css`: giao diện cho các phần trên.
 - `dist/scene.js`: mô hình 3D minh họa trên Canvas.
 - `dist/corporate.css`: giao diện navy–trắng EasyLease.
 - `server.cjs`: server preview cục bộ, không dùng cho production.
@@ -44,3 +55,21 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 Import repository với framework `Other`, thư mục gốc repository và Output Directory `dist`. Không cần install hoặc build; `vercel.json` đã khai báo các thiết lập này. Bản demo chỉ phục vụ static files và không cần biến môi trường.
 
 Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHub/Vercel. Module Agent đang được tạm gác và không có trong bản deploy này.
+
+## Cảnh 3D tòa nhà
+
+- Nguồn: `src/scene3d.js` (three.js, giấy phép MIT). Bản chạy: `dist/scene3d.js`, không sửa trực tiếp.
+- Sau khi sửa nguồn: `npm install` (lần đầu) rồi `npm run build:scene`, commit cả hai file. Vercel vẫn chỉ phục vụ thư mục `dist`, không cần build.
+- Kiểu dáng từng tòa nằm trong `STYLE`, số tầng và kích thước lấy từ `dist/buildings.js`. Hình dáng là minh họa.
+- `dist/scene.js` là cảnh 2D cũ, chỉ dùng khi trình duyệt không hỗ trợ WebGL.
+
+## Danh sách tòa nhà hạng A
+
+- `dist/buildings.js`: 4 tòa ban đầu, 32 tòa TP.HCM bổ sung và 10 tòa Đà Nẵng (6 tòa có nguồn CBRE). Các tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
+- Vị trí và hình ảnh lấy trực tiếp từ Google Maps (bản đồ nhúng và liên kết), không lưu ảnh của Google trong repo.
+- Muốn hiện ảnh chụp mặt tiền ngay trên thẻ thì cần khóa Google Maps Platform (Places Photos / Street View Static), có tính phí.
+
+## Đường phố và phân hạng
+
+- `src/streets.js`: mạng đường quanh từng cụm tòa nhà, số hóa gần đúng từ OpenStreetMap (© OpenStreetMap contributors, ODbL). Phải giữ dòng ghi nguồn trong cảnh 3D.
+- `dist/grade.js`: hạng hoàn thiện A / A- / B+ / B- / C cho Test-fit và Budget. Hệ số và mô tả từng hạng nằm ở đầu file, là giả định cần chỉnh theo báo giá thật.
