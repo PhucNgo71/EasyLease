@@ -68,3 +68,8 @@ Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHu
 - `dist/buildings.js`: 4 tòa có nguồn thông số và 32 tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
 - Vị trí và hình ảnh lấy trực tiếp từ Google Maps (bản đồ nhúng và liên kết), không lưu ảnh của Google trong repo.
 - Muốn hiện ảnh chụp mặt tiền ngay trên thẻ thì cần khóa Google Maps Platform (Places Photos / Street View Static), có tính phí.
+
+## Đường phố và phân hạng
+
+- `src/streets.js`: mạng đường quanh từng cụm tòa nhà, số hóa gần đúng từ OpenStreetMap (© OpenStreetMap contributors, ODbL). Phải giữ dòng ghi nguồn trong cảnh 3D.
+- `dist/grade.js`: hạng hoàn thiện A / A- / B+ / B- / C cho Test-fit và Budget. Hệ số và mô tả từng hạng nằm ở đầu file, là giả định cần chỉnh theo báo giá thật.

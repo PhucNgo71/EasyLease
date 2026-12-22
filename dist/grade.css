@@ -1,0 +1,30 @@
+.grade-pick{margin-bottom:18px}
+.grade-pick fieldset{border:0;margin:0;padding:0;min-width:0}
+.grade-pick legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:500;color:#40536d}
+.grade-pick fieldset>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.grade-pick label{position:relative;display:block;margin:0;cursor:pointer}
+.grade-pick input{position:absolute;opacity:0;pointer-events:none}
+.grade-pick label span{display:block;padding:10px 0;text-align:center;font-size:14px;font-weight:600;border:1px solid #cdd7e4;border-radius:3px;background:#fff;color:#355879}
+.grade-pick label:hover span{border-color:#7f9cc0}
+.grade-pick input:checked+span{background:var(--blue,#205cb7);border-color:var(--blue,#205cb7);color:#fff}
+.grade-pick input:focus-visible+span{outline:2px solid var(--blue,#205cb7);outline-offset:2px}
+.grade-note{margin:9px 0 0;font-size:12px;line-height:1.55;color:#5d7088}
+.grade-compare{margin:26px 0 30px}
+.grade-compare h3{margin:0 0 12px;font-size:17px;font-weight:600;color:#24476d}
+.grade-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grade-cards button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;text-align:left;font:inherit;border:1px solid #cdd7e4;border-radius:3px;background:#fff;color:#40536d;cursor:pointer}
+.grade-cards button:hover{border-color:#7f9cc0}
+.grade-cards button[aria-pressed=true]{border-color:var(--blue,#205cb7);box-shadow:inset 0 0 0 1px var(--blue,#205cb7);background:var(--blue-light,#edf3fc)}
+.grade-cards button:focus-visible{outline:2px solid var(--blue,#205cb7);outline-offset:2px}
+.grade-cards b{font-size:22px;font-weight:700;line-height:1.1;color:#172d49}
+.grade-cards span{font-size:12px}
+.grade-cards strong{margin-top:8px;font-size:18px;font-weight:600;color:var(--blue,#205cb7);font-variant-numeric:tabular-nums}
+.grade-cards small{font-size:12px;color:#5d7088;font-variant-numeric:tabular-nums}
+.grade-cards em{font-style:normal;font-size:12px;font-weight:500;color:#1f5f45}
+.grade-cards em.over{color:#9a5a12}
+.grade-cards em:empty{display:none}
+.grade-cards p{margin:8px 0 0;font-size:12px;line-height:1.5;color:#5d7088}
+.grade-compare .helper{margin:10px 0 0}
+@media(max-width:1100px){.grade-cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grade-cards{grid-template-columns:1fr}}
+.grade-cards button:hover{background:#f6f9fd}

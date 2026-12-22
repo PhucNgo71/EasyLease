@@ -58,3 +58,13 @@
 .floors{max-height:270px;overflow-y:auto}
 @media(max-width:800px){.building-search{flex:1 1 100%}.building-search input{font-size:16px}.media-switch{flex:1 1 100%}.media-switch button{flex:1}}
 #show-all-buildings{display:none}
+.north{position:absolute;right:24px;top:76px;z-index:3;width:46px;height:46px;border-radius:50%;background:#f8fbfdeb;border:1px solid #b9cbdd;pointer-events:none}
+.north i{position:absolute;inset:4px;display:block}
+.north i::before,.north i::after{content:'';position:absolute;left:50%;margin-left:-5px;border:5px solid transparent}
+.north i::before{top:-1px;border-bottom:16px solid #c8392f;border-top:0}
+.north i::after{bottom:-1px;border-top:16px solid #a9b8c9;border-bottom:0}
+.north b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#f8fbfd;font-size:11px;line-height:16px;text-align:center;color:#172d49}
+.map-active .north{display:none}
+.scene-gl .scene-footer>span{max-width:none}
+.scene-gl .scene-footer a{pointer-events:auto;text-decoration:underline;color:inherit}
+@media(max-width:800px){.north{right:16px;top:16px}}

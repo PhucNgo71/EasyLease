@@ -4,6 +4,7 @@
 // Trình duyệt không có WebGL thì dùng lại cảnh canvas 2D cũ (scene.js).
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {MAPS,PLACES} from './streets.js';
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>1-Math.pow(1-t,3);
@@ -73,8 +74,8 @@ function envFor(renderer,mode){
 }
 
 class World{
-  constructor(renderer,b){
-    this.r=renderer;this.b=b;const st=this.st=styleOf(b),cfg=b.model;
+  constructor(renderer,b,labels=true){
+    this.r=renderer;this.b=b;this.labels=labels;const st=this.st=styleOf(b),cfg=b.model;
     this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog('#fff',900,2100);this.mode='day';this.v=null;this.rand=rng(st.seed);
     this.sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,20),skyMat());this.scene.add(this.sky);
     this.sun=new THREE.DirectionalLight('#fff',3);this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);Object.assign(this.sun.shadow.camera,{left:-330,right:330,top:360,bottom:-230,near:50,far:1100});this.sun.shadow.bias=-.0006;this.sun.shadow.normalBias=1.2;
@@ -125,46 +126,99 @@ class World{
     this.add(mergeGeometries(slabs),white);
     const gm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),this.mat({color:'#5f8f5f',flatShading:true}),green.length),M=new THREE.Matrix4();green.forEach(([x,y,z,s],i)=>gm.setMatrixAt(i,M.makeScale(s,s,s).setPosition(x,y,z)));gm.castShadow=true;this.scene.add(gm);
   }
+  // Đặt bản đồ đường thật vào cảnh: mặt tiền quay về +z, chừa đủ chỗ cho khối đế
+  survey(){
+    const pl=PLACES[this.b.id],map=MAPS[pl.map],HALF={a:27,b:21,c:13},cfg=this.b.model,hx=cfg.width/2+31,hz=cfg.depth/2+26;
+    const near=(pts,p)=>{let best=[1e9];for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1),0,1),q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best[0])best=[d,q,Math.atan2(dx,dz)]}return best};
+    const front=map.roads.filter(r=>r.name===pl.front).map(r=>near(r.pts,pl.p)).sort((a,b)=>a[0]-b[0])[0],phi=Math.atan2(front[1][0]-pl.p[0],front[1][1]-pl.p[1]),c=Math.cos(phi),n=Math.sin(phi);
+    let k=map.k,off=[0,0],T,roads;
+    for(let tries=0;tries<14;tries++){
+      off=[0,0];T=p=>{const x=(p[0]-pl.p[0])*k,y=(p[1]-pl.p[1])*k;return [x*c-y*n+off[0],x*n+y*c+off[1]]};let bad=0;
+      for(let it=0;it<60;it++){bad=0;let sx=0,sz=0;for(const r of map.roads){const w=HALF[r.cls]+6,pts=r.pts.map(T);for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.ceil(L/9);for(let j=0;j<=m;j++){const x=a[0]+(b[0]-a[0])*j/m,z=a[1]+(b[1]-a[1])*j/m,ex=hx+w-Math.abs(x),ez=hz+w-Math.abs(z);if(ex>0&&ez>0){bad++;if(ex<ez){const v=Math.sign(x||1)*ex;if(Math.abs(v)>Math.abs(sx))sx=v}else{const v=Math.sign(z||1)*ez;if(Math.abs(v)>Math.abs(sz))sz=v}}}}}if(!bad)break;off[0]+=sx*.6;off[1]+=sz*.6}
+      if(!bad)break;k*=1.09;
+    }
+    roads=map.roads.map((r,i)=>{ // kéo dài đường ra ngoài mép bản đồ, bo mềm khúc cua
+      let q=r.pts.map(T);const edge=p=>p[0]<60||p[0]>980||p[1]<140||p[1]>930,ext=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return [a[0]+(a[0]-b[0])/L*900,a[1]+(a[1]-b[1])/L*900]};
+      if(q.length>2)q=new THREE.CatmullRomCurve3(q.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal').getPoints((q.length-1)*6).map(v=>[v.x,v.z]);
+      if(edge(r.pts[0]))q.unshift(ext(q[0],q[1]));if(edge(r.pts.at(-1)))q.push(ext(q.at(-1),q.at(-2)));
+      const cum=[0];for(let j=1;j<q.length;j++)cum.push(cum[j-1]+Math.hypot(q[j][0]-q[j-1][0],q[j][1]-q[j-1][1]));
+      const at=d=>{d=clamp(d,0,cum.at(-1));let j=1;while(j<cum.length-1&&cum[j]<d)j++;const t=(d-cum[j-1])/((cum[j]-cum[j-1])||1),a=q[j-1],b=q[j];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])]};
+      return {...r,q,at,len:cum.at(-1),w:HALF[r.cls],i,front:r.name===pl.front,d:near(q,[0,0])[0]}});
+    const inside=(p,poly)=>{let o=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])o=!o}return o};
+    this.north=[n,-c];
+    return {map,T,k,roads,near,inside,hx,hz,water:map.water.map(w=>w.map(T)),parks:map.parks.map(w=>w.map(T))};
+  }
+  ribbon(q,w,y){const pos=[],idx=[],nor=[];q.forEach((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/L*w,nz=-(b[0]-a[0])/L*w;pos.push(p[0]+nx,y,p[1]+nz,p[0]-nx,y,p[1]-nz);nor.push(0,1,0,0,1,0);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);return g}
+  area(poly,y){const g=new THREE.BufferGeometry(),pos=[],nor=[],uv=[];poly.forEach(p=>{pos.push(p[0],y,p[1]);nor.push(0,1,0);uv.push(p[0]/70,p[1]/70)});g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(THREE.ShapeUtils.triangulateShape(poly.map(p=>new THREE.Vector2(p[0],p[1])),[]).flatMap(([a,b,c])=>{const A=poly[a],B=poly[b],C=poly[c];return ((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]))<0?[a,b,c]:[a,c,b]}));return g}
+  // Biển tên: xanh = tên đường, trắng = địa danh, đậm = tòa nhà trong danh sách
+  sign(text,x,z,{y=31,h=15,kind='street',post=true}={}){
+    const c=document.createElement('canvas'),g=c.getContext('2d'),F='600 46px Inter, Arial, sans-serif';g.font=F;const w=Math.ceil(g.measureText(text).width)+56,H=82;c.width=w;c.height=H;g.font=F;
+    const [bg,fg,line]={street:['#1450a8','#ffffff','#ffffff'],front:['#0b2f6b','#ffffff','#ffd36b'],place:['#ffffff','#23415f','#c5d2e1'],tower:['#13263f','#ffffff','#13263f'],water:['#ffffff00','#ffffff','#ffffff00']}[kind];
+    g.fillStyle=bg;g.beginPath();g.roundRect(1,1,w-2,H-2,12);g.fill();g.lineWidth=3;g.strokeStyle=line;g.beginPath();g.roundRect(6,6,w-12,H-12,8);g.stroke();if(kind==='water'){g.shadowColor='#0c3a55';g.shadowBlur=10}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,H/2+3);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,toneMapped:false,fog:false,alphaTest:.05}));m.scale.set(h*w/H,h,1);m.position.set(x,y,z);m.userData.sign=text;m.userData.size=[h*w/H,h];(this.signs??=[]).push(m);this.scene.add(m);
+    if(post)this.posts.push(boxGeo(x,-1,z,.8,y-h/2+1,.8));return m;
+  }
   city(){
-    const st=this.st,r=this.rand,ctx=st.ctx;
+    const st=this.st,r=this.rand,S=this.survey(),{roads,near,inside,hx,hz}=S,TAU=Math.PI*2;this.posts=[];
     const ground=this.add(new THREE.CircleGeometry(2400,48),this.mat({color:'#bcc8c0',roughness:1}),{cast:false});ground.rotation.x=-Math.PI/2;ground.position.y=-1.4;
-    const flat=(x,z,w,d,c,y)=>{const m=this.add(new THREE.PlaneGeometry(w,d),this.mat({color:c,roughness:.95}),{cast:false});m.rotation.x=-Math.PI/2;m.position.set(x,y,z);return m};
-    this.add(boxGeo(0,-1,0,214,3,176),this.mat({color:'#dfe2dc'}));
-    flat(0,132,4000,38,'#5f6c75',-.9);flat(146,0,38,4000,'#5f6c75',-.85);flat(0,109.5,4000,5,'#cfd5d2',-.8);flat(122,0,5,4000,'#cfd5d2',-.8);
-    const dash=[];for(let x=-900;x<900;x+=24)dash.push(boxGeo(x,-.8,132,10,.12,.9));for(let z=-900;z<900;z+=24)dash.push(boxGeo(146,-.75,z,.9,.12,10));this.add(mergeGeometries(dash),this.mat({color:'#f2f3ee'}),{cast:false});
-    // Sông
+    this.add(boxGeo(0,-1,0,hx*2,3,hz*2),this.mat({color:'#dfe2dc'}));
+    // Nước, công viên
     this.wet=null;
-    if(ctx.startsWith('river')){
+    if(S.water.length){
       const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8080ff';g.fillRect(0,0,256,256);
       for(let i=0;i<520;i++){const x=r()*256,y=r()*256,w=8+r()*26;g.fillStyle=r()<.5?'rgba(128,165,235,.35)':'rgba(128,92,235,.35)';for(const ox of [0,-256]){g.beginPath();g.ellipse(x+ox,y,w,1.6,0,0,7);g.fill()}}
-      const n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(ctx==='river-left'?10:26,ctx==='river-left'?40:9);this.wet=n;
+      const n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;this.wet=n;
       const wm=this.mat({color:'#3f7f9c',roughness:.18,metalness:.25,normalMap:n,normalScale:new THREE.Vector2(.55,.55)});
-      const w=this.add(ctx==='river-left'?new THREE.PlaneGeometry(430,4200):new THREE.PlaneGeometry(4200,400),wm,{cast:false});w.rotation.x=-Math.PI/2;w.position.set(ctx==='river-left'?-465:0,-.6,ctx==='river-left'?0:392);
-      this.add(ctx==='river-left'?boxGeo(-248,-1.2,0,5,2.6,4200):boxGeo(0,-1.2,190,4200,2.6,5),this.mat({color:'#e3e3db'}));
-      for(let i=0;i<3;i++)this.boat(i);
-    }else if(ctx==='boulevard')flat(0,215,1600,120,'#7fa277',-1);
-    // Khối nhà xung quanh
+      S.water.forEach(w=>{this.add(this.area(w,-1.18),wm,{cast:false});this.add(this.ribbon([...w,w[0]],2.6,-1.12),this.mat({color:'#e6e6de'}),{cast:false})});
+    }
+    if(S.parks.length)this.add(mergeGeometries(S.parks.map(w=>this.area(w,-1.2))),this.mat({color:'#8fb383',roughness:1}),{cast:false});
+    // Đường: vỉa hè, mặt đường, vạch
+    const strip=(f,w,y,c)=>{const g=roads.filter(f).map(x=>this.ribbon(x.q,x.w+w,y+x.i*.012));if(g.length)this.add(mergeGeometries(g),this.mat({color:c,roughness:.95}),{cast:false})};
+    strip(()=>true,5,-1.1,'#d3d8d4');strip(x=>x.cls==='c',0,-.86,'#78848b');strip(x=>x.cls!=='c'&&!x.front,0,-.6,'#66727a');strip(x=>x.front,0,-.34,'#4d5a66');
+    const dash=[];for(const x of roads){if(x.d>700)continue;for(let d=8;d<x.len;d+=x.cls==='c'?30:22){const [px,pz,an]=x.at(d);if(Math.hypot(px,pz)>760)continue;const l=5,w=x.front?.75:.5,s=Math.sin(an),c=Math.cos(an);dash.push(prism([[px-s*l-c*w,pz-c*l+s*w],[px-s*l+c*w,pz-c*l-s*w],[px+s*l+c*w,pz+c*l-s*w],[px+s*l-c*w,pz+c*l+s*w]].reverse(),x.front?-.06:x.cls==='c'?-.55:-.3,.1))}}
+    if(dash.length)this.add(mergeGeometries(dash),this.mat({color:'#f2f3ee',side:THREE.DoubleSide}),{cast:false});
+    const gap=(p,skip)=>{let m=1e9,an=0;for(const x of roads){if(x===skip)continue;const v=near(x.q,p);if(v[0]-x.w<m){m=v[0]-x.w;an=v[2]}}return [m,an]};
+    const wetAt=p=>S.water.some(w=>inside(p,w)),parkAt=p=>S.parks.some(w=>inside(p,w)),ownLot=(p,m)=>Math.abs(p[0])<hx+m&&Math.abs(p[1])<hz+m;
+    const turned=(x,z,w,d,an)=>{const s=Math.sin(an),c=Math.cos(an);return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>[x+(a*c+b*s)/2,z+(-a*s+b*c)/2])};
+    // Các tòa khác trong danh sách, đặt đúng vị trí tương đối
+    const others=[];for(const [id,o] of Object.entries(PLACES)){const b=BUILDINGS.find(x=>x.id===id);if(id===this.b.id||MAPS[o.map]!==S.map||!b)continue;const p=S.T(o.p),d=Math.hypot(...p);if(d>820||ownLot(p,26))continue;const [m,an]=gap(p),w=clamp(m*1.5,34,b.model.width*.8);others.push({b,p,d,w,an,h:Math.min(b.model.height*.92,d<480?this.top*.5:1e3)})}
+    // Góc nhìn mặc định: chọn phía ít bị các tòa lân cận che nhất
+    this.home=[.62,-.62,.4,-.4,.85,-.85].map((a,i)=>[others.reduce((s,o)=>{const f=o.p[0]*Math.sin(a)+o.p[1]*Math.cos(a),q=Math.abs(o.p[0]*Math.cos(a)-o.p[1]*Math.sin(a));return s+(f>0&&f<620?Math.max(0,1-q/210):0)},i*.04),a]).sort((x,y)=>x[0]-y[0])[0][1];
+    if(others.length){const [gm,ge]=facade(['#5f8099','#7292a8','#88a5b7'],st.seed+9),om=this.mat({map:gm,emissiveMap:ge,emissive:'#fff',emissiveIntensity:0,roughness:.3,metalness:.3});this.lit.push([om,.8]);this.add(mergeGeometries(others.map((o,i)=>prism(turned(...o.p,o.w,o.w*.8,o.an),-1,o.h,{bay:8,u0:i*.17,v0:0,v1:Math.round(o.h/8)/8}))),om);if(this.labels)others.forEach(o=>this.sign(o.b.name,...o.p,{y:o.h+13,h:13,kind:'tower',post:false}))}
+    // Khối nhà xung quanh, quay theo đường gần nhất
     const [map,em]=facade(['#a9bac4','#b7c5cd','#9db0bc'],st.seed+5,true),cm=this.mat({map,emissiveMap:em,emissive:'#fff',emissiveIntensity:0,roughness:.75});this.lit.push([cm,.75]);const g=[];
-    const blocked=(x,z,s)=>{if(Math.abs(z-132)<30+s||Math.abs(x-146)<30+s)return true;if(Math.abs(x)<125+s&&Math.abs(z)<105+s)return true;if(ctx==='river-left'&&x<-225+s&&x>-700-s)return true;if(ctx==='river-front'&&z>150)return z<610+s;if(ctx==='boulevard'&&z>150&&z<285+s)return true;return z>150&&z<420&&x>-240&&x<250};
-    for(let gx=-1050;gx<=1050;gx+=62)for(let gz=-1050;gz<=900;gz+=62){const w=34+r()*18,d=34+r()*18,x=gx+r()*8,z=gz+r()*8,dist=Math.hypot(x,z);if(blocked(x,z,28)||r()<.14)continue;const h=dist<330?18+r()*52:24+Math.pow(r(),2.6)*(dist>520?190:120),v=Math.max(1,Math.round(h/8));g.push(prism([[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],-1,h,{bay:8,u0:r(),v0:0,v1:v/8}))}
-    this.add(mergeGeometries(g),cm);
-    // Cây
-    const T=[];for(let x=-600;x<600;x+=26){T.push([x,106,6.4]);if(ctx!=='river-front')T.push([x+12,162,6.8]);else T.push([x+12,172,6.2])}for(let z=-600;z<95;z+=28)T.push([118,z,6]);for(let z=-70;z<80;z+=24)T.push([-104,z,5.6]);if(ctx==='river-left')for(let z=-600;z<600;z+=24)T.push([-238,z,6.4]);if(ctx==='boulevard')for(let i=0;i<120;i++)T.push([-500+r()*1000,172+r()*88,6+r()*4]);
-    const N=T.length,M=new THREE.Matrix4(),leaf=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),this.mat({color:'#fff',flatShading:true}),N),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.9,8,5),this.mat({color:'#7d6b58'}),N),col=new THREE.Color();
-    T.forEach(([x,z,s],i)=>{const k=s*(.82+r()*.36);leaf.setMatrixAt(i,M.makeScale(k,k*1.15,k).setPosition(x,8+k*.7,z));leaf.setColorAt(i,col.set(['#6b9a63','#5c8c5b','#7ea86b','#4f7d56'][Math.floor(r()*4)]));trunk.setMatrixAt(i,M.makeScale(1,1,1).setPosition(x,3,z))});leaf.castShadow=true;this.scene.add(leaf,trunk);
+    for(let gx=-1120;gx<=1120;gx+=54)for(let gz=-1120;gz<=1120;gz+=54){const x=gx+r()*10,z=gz+r()*10,p=[x,z],dist=Math.hypot(x,z);if(dist>1150||r()<.1||ownLot(p,34)||wetAt(p)||parkAt(p))continue;const [m,an]=gap(p);if(m<25)continue;const w=Math.min(44,m*1.25)*(.82+r()*.18),d=Math.min(44,m*1.25)*(.82+r()*.18);if(others.some(o=>Math.hypot(o.p[0]-x,o.p[1]-z)<o.w*.6+28))continue;
+      const h=dist<460?12+r()*(8+dist*.085):18+Math.pow(r(),2.4)*(dist>640?170:95);g.push(prism(turned(x,z,w,d,an),-1,h,{bay:8,u0:r(),v0:0,v1:Math.max(1,Math.round(h/8))/8}))}
+    if(g.length)this.add(mergeGeometries(g),cm);
+    // Cây hai bên đường và trong công viên
+    const T=[];for(const x of [...roads].sort((a,b)=>a.d-b.d)){if(x.d>520||T.length>380)continue;for(let d=10;d<x.len;d+=29)for(const sd of [-1,1]){const [px,pz,an]=x.at(d+sd*5),o=x.w+7,p=[px+Math.cos(an)*o*sd,pz-Math.sin(an)*o*sd];if(Math.hypot(...p)>560||ownLot(p,-3)||wetAt(p)||gap(p,x)[0]<5)continue;T.push([...p,x.cls==='c'?4.6:6.2])}}
+    S.parks.forEach(w=>{const xs=w.map(p=>p[0]),zs=w.map(p=>p[1]),[x0,x1,z0,z1]=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)];for(let i=0;i<90;i++){const p=[x0+r()*(x1-x0),z0+r()*(z1-z0)];if(inside(p,w)&&Math.hypot(...p)<1000&&gap(p)[0]>4&&!ownLot(p,4))T.push([...p,6+r()*4])}});
+    if(T.length){const N=T.length,M=new THREE.Matrix4(),leaf=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),this.mat({color:'#fff',flatShading:true}),N),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.9,8,5),this.mat({color:'#7d6b58'}),N),col=new THREE.Color();
+      T.forEach(([x,z,s],i)=>{const k=s*(.82+r()*.36);leaf.setMatrixAt(i,M.makeScale(k,k*1.15,k).setPosition(x,8+k*.7,z));leaf.setColorAt(i,col.set(['#6b9a63','#5c8c5b','#7ea86b','#4f7d56'][Math.floor(r()*4)]));trunk.setMatrixAt(i,M.makeScale(1,1,1).setPosition(x,3,z))});leaf.castShadow=true;leaf.frustumCulled=trunk.frustumCulled=false;this.scene.add(leaf,trunk)}
+    if(S.map.boats){const q=S.map.boats.map(S.T);for(let i=0;i<3;i++)this.boat(i,q)}
+    this.cars=roads.filter(x=>x.len>260&&x.d<620).sort((a,b)=>(b.front-a.front)||({a:0,b:1,c:2}[a.cls]-{a:0,b:1,c:2}[b.cls])||a.d-b.d).slice(0,6);
+    // Biển tên đường: mỗi đường một biển gần tòa nhà, không chồng nhau; mặt tiền có hai biển
+    if(this.labels){const put=[],free=(p,m)=>put.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>m),names=new Map();
+      for(const x of [...roads].sort((a,b)=>(b.front-a.front)||a.d-b.d)){if(x.d>640||names.size>=11&&!names.has(x.name))continue;const want=x.front?2:1;for(let n=names.get(x.name)||0;n<want;n++){let best=null;for(let d=6;d<x.len;d+=12){const [px,pz,an]=x.at(d),p=[px+Math.cos(an)*(x.w+4),pz-Math.sin(an)*(x.w+4)],D=Math.hypot(...p);if(D>760||ownLot(p,8)||gap(p,x)[0]<3||!free(p,n?230:95))continue;const v=Math.abs(D-(x.front?190:215))+Math.max(0,p[0]*Math.sin(this.home)+p[1]*Math.cos(this.home)-150)*1.6;if(!best||v<best[0])best=[v,p]}if(!best)break;put.push(best[1]);names.set(x.name,n+1);this.sign(x.name,...best[1],x.front?{kind:'front',h:18,y:34}:{})}}
+      S.map.marks.forEach(m=>{const p=S.T(m.p);if(Math.hypot(...p)<950&&!ownLot(p,30)&&free(p,60)){put.push(p);this.sign(m.name,...p,{kind:'place',y:40,h:14})}});
+      if(S.map.river){const [t,x,y]=S.map.river,p=S.T([x,y]);if(Math.hypot(...p)<1300)this.sign(t,...p,{kind:'water',y:16,h:24,post:false})}
+      if(this.posts.length)this.add(mergeGeometries(this.posts),this.mat({color:'#8a97a6',roughness:.5}));
+    }
   }
-  boat(i){
+  boat(i,q){
     const g=new THREE.Group(),hull=new THREE.Mesh(prism([[-13,-4],[9,-4],[16,0],[9,4],[-13,4]],0,3.4),this.mat({color:'#f4f2ea'})),cab=new THREE.Mesh(boxGeo(-3,3.4,0,15,3.6,5.4),this.mat({color:'#2f5f7d',emissive:'#ffd79a',emissiveIntensity:0}));this.lit.push([cab.material,.8]);g.add(hull,cab);this.scene.add(g);
-    const left=this.st.ctx==='river-left',off=[-330,-430,-560][i],dir=i%2?-1:1,sp=(9+i*3)*dir;g.rotation.y=left?-Math.PI/2*dir:(dir>0?0:Math.PI);
-    this.moving.push(t=>{const s=((i*420+t*sp)%1400+1400)%1400-700;left?g.position.set(off,-.4+Math.sin(t*1.3+i)*.3,s):g.position.set(s,-.4+Math.sin(t*1.3+i)*.3,[260,350,460][i])});
+    const cv=new THREE.CatmullRomCurve3(q.map(p=>new THREE.Vector3(p[0],0,p[1]))),L=cv.getLength(),dir=i%2?-1:1,sp=11+i*3,o=(i-1)*34;
+    this.moving.push(t=>{const u=(((i*.37+.2+t*sp*dir/L)%1)+1)%1,p=cv.getPointAt(u),v=cv.getTangentAt(u);g.position.set(p.x-v.z*o,-.6+Math.sin(t*1.3+i)*.3,p.z+v.x*o);g.rotation.y=Math.atan2(-v.z*dir,v.x*dir)});
   }
   traffic(){
-    const n=26,r=this.rand,body=new THREE.InstancedMesh(mergeGeometries([boxGeo(0,.7,0,11,2.6,5),boxGeo(-.6,3.3,0,6.4,2,4.3)]),this.mat({color:'#fff',roughness:.35,metalness:.2}),n);
+    const n=30,r=this.rand,body=new THREE.InstancedMesh(mergeGeometries([boxGeo(0,.7,0,11,2.6,5),boxGeo(-.6,3.3,0,6.4,2,4.3)]),this.mat({color:'#fff',roughness:.35,metalness:.2}),n);
     const lm=new THREE.MeshBasicMaterial({color:'#ffe9b8',transparent:true,opacity:0}),rm=new THREE.MeshBasicMaterial({color:'#ff4a3a',transparent:true,opacity:0});this.lamps=[lm,rm];
     const head=new THREE.InstancedMesh(boxGeo(5.7,1.3,0,.7,1.1,4.2),lm,n),tail=new THREE.InstancedMesh(boxGeo(-5.7,1.3,0,.7,1.1,4.2),rm,n),M=new THREE.Matrix4(),R=new THREE.Matrix4(),c=new THREE.Color(),cars=[];
-    for(let i=0;i<n;i++){const along=i%2,dir=i%4<2?1:-1;cars.push({along,dir,o:(i>>2)*230+r()*120,s:(26+(along?4:0)+(dir>0?5:0))});body.setColorAt(i,c.set(['#f3f5f6','#2f3d4c','#b43c34','#c9ced3','#2a66b4','#f3f5f6','#e2b23c'][Math.floor(r()*7)]))}
+    for(let i=0;i<n;i++){const x=this.cars[Math.min(this.cars.length-1,Math.floor(Math.pow(r(),1.5)*this.cars.length))],dir=i%2?1:-1;cars.push({x,dir,o:r()*x.len,s:24+r()*12});body.setColorAt(i,c.set(['#f3f5f6','#2f3d4c','#b43c34','#c9ced3','#2a66b4','#f3f5f6','#e2b23c'][Math.floor(r()*7)]))}
     [body,head,tail].forEach(m=>{m.frustumCulled=false;this.scene.add(m)});
-    this.moving.push(t=>{cars.forEach((k,i)=>{const s=(((k.o+t*k.s)%1500)+1500)%1500-750,p=s*k.dir;if(k.along)R.makeRotationY(k.dir>0?-Math.PI/2:Math.PI/2);else R.makeRotationY(k.dir>0?0:Math.PI);M.copy(R).setPosition(k.along?146-9*k.dir:p,-.8,k.along?p:132+9*k.dir);body.setMatrixAt(i,M);head.setMatrixAt(i,M);tail.setMatrixAt(i,M)});[body,head,tail].forEach(m=>m.instanceMatrix.needsUpdate=true)});
+    this.moving.push(t=>{cars.forEach((k,i)=>{const d=(((k.o+t*k.s*k.dir)%k.x.len)+k.x.len)%k.x.len,[px,pz,an]=k.x.at(d),o=k.x.w*.45*-k.dir;R.makeRotationY(an-Math.PI/2+(k.dir<0?Math.PI:0));M.copy(R).setPosition(px+Math.cos(an)*o,-.5,pz-Math.sin(an)*o);body.setMatrixAt(i,M);head.setMatrixAt(i,M);tail.setMatrixAt(i,M)});[body,head,tail].forEach(m=>m.instanceMatrix.needsUpdate=true)});
   }
   // Mặt bằng minh họa kéo ra khỏi tầng đang chọn, về phía người xem
   openFloor(f,az){
@@ -205,19 +259,19 @@ const rise=new THREE.Plane(new THREE.Vector3(0,-1,0),1e4);
 // ================= Bước 3: khám phá tòa nhà =================
 function explorer(){
   const canvas=document.getElementById('view'),box=canvas.parentElement,renderer=makeRenderer(canvas),cam=new THREE.PerspectiveCamera(30,1,20,5000);
-  const HOME={az:.62,el:.2,zoom:1};let world=null,W=0,H=0,az=HOME.az,el=HOME.el,zoom=1,auto=false,grow=1,last=0,clock=0,visible=false,lastSel=null,mode='day',swing=0,dirty=true;
+  const HOME={az:.62,el:.24,zoom:1};let world=null,W=0,H=0,az=HOME.az,el=HOME.el,zoom=1,auto=false,grow=1,last=0,clock=0,visible=false,lastSel=null,mode='day',swing=0,dirty=true;
   box.classList.add('scene-gl');renderer.clippingPlanes=[rise];
 
   // Điều khiển
   const bar=document.createElement('div');bar.className='time-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Thời điểm trong ngày');
   Object.entries(MODES).forEach(([k,m])=>{const b=document.createElement('button');b.type='button';b.textContent=m.label;b.dataset.time=k;b.setAttribute('aria-pressed',String(k===mode));b.onclick=()=>{mode=k;world?.setMode(k);bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};bar.append(b)});
-  const pins=document.createElement('div');pins.className='scene-pins';const tip=document.createElement('div');tip.className='scene-tip';tip.hidden=true;box.append(bar,pins,tip);
-  box.querySelector('.scene-footer span').innerHTML='Kéo để xoay · Bấm vào tầng để xem<span class="wide"> · Mô hình minh họa, tỷ lệ xấp xỉ</span>';
+  const pins=document.createElement('div');pins.className='scene-pins';const tip=document.createElement('div');tip.className='scene-tip';tip.hidden=true;const north=document.createElement('div');north.className='north';north.setAttribute('aria-label','Hướng Bắc');north.innerHTML='<i></i><b>B</b>';box.append(bar,pins,tip,north);
+  box.querySelector('.scene-footer span').innerHTML='<span class="wide">Kéo để xoay · Bấm vào tầng để xem · Tòa nhà minh họa · </span>Đường: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
   const rotate=document.getElementById('rotate'),setAuto=v=>{auto=v;rotate.textContent=v?'Dừng xoay':'Tự động xoay';rotate.setAttribute('aria-pressed',String(v))};setAuto(false);rotate.onclick=()=>setAuto(!auto);
-  const reset=document.getElementById('reset');reset.onclick=()=>{az=HOME.az;el=HOME.el;zoom=1;dirty=true};
+  const reset=document.getElementById('reset');reset.onclick=()=>{az=world?.home??HOME.az;el=HOME.el;zoom=1;dirty=true};
   [['−','Thu nhỏ',.87],['+','Phóng to',1.15]].forEach(([s,l,k])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.className='zoom-btn';b.setAttribute('aria-label',l);b.onclick=()=>{zoom=clamp(zoom*k,.7,1.9)};reset.before(b)});
 
-  function build(){world?.dispose();world=new World(renderer,window.currentBuilding);world.setMode(mode,true);az=HOME.az;el=HOME.el;zoom=1;grow=calm?1:0;swing=calm?0:1;lastSel=null;makePins()}
+  function build(){world?.dispose();world=new World(renderer,window.currentBuilding);world.setMode(mode,true);az=world.home??HOME.az;el=HOME.el;zoom=1;grow=calm?1:0;swing=calm?0:1;lastSel=null;makePins()}
   let pinKey='';
   function makePins(){pins.replaceChildren(...units.map(u=>{const b=document.createElement('button');b.type='button';b.dataset.pin=u.floor;const s=u.status==='leased'?' · Đã thuê':u.status==='reserved'?' · Giữ chỗ':'';b.innerHTML=`<b>Tầng ${u.floor}</b><span>${u.area.toLocaleString('vi-VN')} m² mẫu${s}</span>`;b.onclick=()=>selectFloor(u.floor);return b}));pinKey=JSON.stringify(units.map(u=>[u.floor,u.area,u.status]))}
   const P=new THREE.Vector3();
@@ -235,8 +289,9 @@ function explorer(){
     if(grow<1)grow=Math.min(1,grow+dt/1.5);rise.constant=grow<1?ease(grow)*(world.top+30):1e4;if(grow<1)world.shadow=true;
     if(swing>0&&!drag){swing=Math.max(0,swing-dt/2.6)}if(auto&&!drag)az+=dt*.16;
     if(grow>=1&&lastSel!==selected){lastSel=selected;world.openFloor(selected,az)}
-    const a=az-Math.pow(swing,2)*.9,tall=world.top+26,fit=Math.max(tall*.66/Math.tan(cam.fov*Math.PI/360),(world.b.model.width*.95+40)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect))*(W<600?1.16:1)/zoom;
-    aim(cam,a,el,fit,tall*(W<600?.5:.44));world.tick(clock,dt);cam.updateMatrixWorld();world.render(cam);placePins();
+    const a=az-Math.pow(swing,2)*.9,tall=world.top+26,fit=Math.max(tall*.7/Math.tan(cam.fov*Math.PI/360),(world.b.model.width*.95+40)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect))*(W<600?1.16:1)/zoom;
+    aim(cam,a,el,fit,tall*(W<600?.47:.4));world.tick(clock,dt);cam.updateMatrixWorld();for(const g of world.signs||[]){const q=clamp(g.position.distanceTo(cam.position)/760,.42,1.35);g.scale.set(g.userData.size[0]*q,g.userData.size[1]*q,1)}
+    world.render(cam);placePins();const [nx,nz]=world.north;north.firstChild.style.transform=`rotate(${Math.atan2(nx*Math.cos(a)-nz*Math.sin(a),-nx*Math.sin(a)-nz*Math.cos(a))}rad)`;
   }
   requestAnimationFrame(frame);
 
@@ -260,7 +315,7 @@ function cards(){
   const TW=720,TH=560;
   const init=()=>{if(renderer)return;renderer=makeRenderer(document.createElement('canvas'));renderer.setPixelRatio(1);renderer.setSize(TW,TH,false);cam.aspect=TW/TH;cam.updateProjectionMatrix();renderer.clippingPlanes=[rise]};
   function draw(c,dt){
-    init();let w=worlds.get(c.b.id);if(w)worlds.delete(c.b.id);else w=new World(renderer,c.b);worlds.set(c.b.id,w);
+    init();let w=worlds.get(c.b.id);if(w)worlds.delete(c.b.id);else w=new World(renderer,c.b,false);worlds.set(c.b.id,w);
     const keep=rise.constant;rise.constant=c.grow<1?ease(c.grow)*(w.top+30):1e4;
     {const k=Math.max(1,w.top/262);aim(cam,.62+c.turn,.17,800*k,124*k)};w.tick(c.t,dt);w.shadow=c.grow<1||!c.done;w.render(cam);c.ctx.drawImage(renderer.domElement,0,0);rise.constant=keep;if(c.grow>=1)c.done=true;
   }
