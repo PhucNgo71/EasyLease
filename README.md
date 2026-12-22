@@ -65,7 +65,7 @@ Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHu
 
 ## Danh sách tòa nhà hạng A
 
-- `dist/buildings.js`: 4 tòa có nguồn thông số và 32 tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
+- `dist/buildings.js`: 4 tòa ban đầu, 32 tòa TP.HCM bổ sung và 10 tòa Đà Nẵng (6 tòa có nguồn CBRE). Các tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
 - Vị trí và hình ảnh lấy trực tiếp từ Google Maps (bản đồ nhúng và liên kết), không lưu ảnh của Google trong repo.
 - Muốn hiện ảnh chụp mặt tiền ngay trên thẻ thì cần khóa Google Maps Platform (Places Photos / Street View Static), có tính phí.
 

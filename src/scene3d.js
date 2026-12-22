@@ -181,16 +181,17 @@ class World{
     if(dash.length)this.add(mergeGeometries(dash),this.mat({color:'#f2f3ee',side:THREE.DoubleSide}),{cast:false});
     const gap=(p,skip)=>{let m=1e9,an=0;for(const x of roads){if(x===skip)continue;const v=near(x.q,p);if(v[0]-x.w<m){m=v[0]-x.w;an=v[2]}}return [m,an]};
     const wetAt=p=>S.water.some(w=>inside(p,w)),parkAt=p=>S.parks.some(w=>inside(p,w)),ownLot=(p,m)=>Math.abs(p[0])<hx+m&&Math.abs(p[1])<hz+m;
+    const bank=p=>S.water.length&&[0,1,2,3,4,5,6,7].some(i=>wetAt([p[0]+Math.cos(i*Math.PI/4)*80,p[1]+Math.sin(i*Math.PI/4)*80])); // bờ sông để trống
     const turned=(x,z,w,d,an)=>{const s=Math.sin(an),c=Math.cos(an);return [[-w,-d],[w,-d],[w,d],[-w,d]].map(([a,b])=>[x+(a*c+b*s)/2,z+(-a*s+b*c)/2])};
     // Các tòa khác trong danh sách, đặt đúng vị trí tương đối
-    const others=[];for(const [id,o] of Object.entries(PLACES)){const b=BUILDINGS.find(x=>x.id===id);if(id===this.b.id||MAPS[o.map]!==S.map||!b)continue;const p=S.T(o.p),d=Math.hypot(...p);if(d>820||ownLot(p,26))continue;const [m,an]=gap(p),w=clamp(m*1.5,34,b.model.width*.8);others.push({b,p,d,w,an,h:Math.min(b.model.height*.92,d<480?this.top*.5:1e3)})}
+    const others=[];for(const [id,o] of Object.entries(PLACES)){const b=BUILDINGS.find(x=>x.id===id);if(id===this.b.id||MAPS[o.map]!==S.map||!b||b.placeApprox)continue;const p=S.T(o.p),d=Math.hypot(...p);if(d>820||ownLot(p,26))continue;const [m,an]=gap(p),w=clamp(m*1.5,34,b.model.width*.8);others.push({b,p,d,w,an,h:Math.min(b.model.height*.92,d<480?this.top*.5:1e3)})}
     // Góc nhìn mặc định: chọn phía ít bị các tòa lân cận che nhất
     this.home=[.62,-.62,.4,-.4,.85,-.85].map((a,i)=>[others.reduce((s,o)=>{const f=o.p[0]*Math.sin(a)+o.p[1]*Math.cos(a),q=Math.abs(o.p[0]*Math.cos(a)-o.p[1]*Math.sin(a));return s+(f>0&&f<620?Math.max(0,1-q/210):0)},i*.04),a]).sort((x,y)=>x[0]-y[0])[0][1];
     if(others.length){const [gm,ge]=facade(['#5f8099','#7292a8','#88a5b7'],st.seed+9),om=this.mat({map:gm,emissiveMap:ge,emissive:'#fff',emissiveIntensity:0,roughness:.3,metalness:.3});this.lit.push([om,.8]);this.add(mergeGeometries(others.map((o,i)=>prism(turned(...o.p,o.w,o.w*.8,o.an),-1,o.h,{bay:8,u0:i*.17,v0:0,v1:Math.round(o.h/8)/8}))),om);if(this.labels)others.forEach(o=>this.sign(o.b.name,...o.p,{y:o.h+13,h:13,kind:'tower',post:false}))}
     // Khối nhà xung quanh, quay theo đường gần nhất
     const [map,em]=facade(['#a9bac4','#b7c5cd','#9db0bc'],st.seed+5,true),cm=this.mat({map,emissiveMap:em,emissive:'#fff',emissiveIntensity:0,roughness:.75});this.lit.push([cm,.75]);const g=[];
-    for(let gx=-1120;gx<=1120;gx+=54)for(let gz=-1120;gz<=1120;gz+=54){const x=gx+r()*10,z=gz+r()*10,p=[x,z],dist=Math.hypot(x,z);if(dist>1150||r()<.1||ownLot(p,34)||wetAt(p)||parkAt(p))continue;const [m,an]=gap(p);if(m<25)continue;const w=Math.min(44,m*1.25)*(.82+r()*.18),d=Math.min(44,m*1.25)*(.82+r()*.18);if(others.some(o=>Math.hypot(o.p[0]-x,o.p[1]-z)<o.w*.6+28))continue;
-      const h=dist<460?12+r()*(8+dist*.085):18+Math.pow(r(),2.4)*(dist>640?170:95);g.push(prism(turned(x,z,w,d,an),-1,h,{bay:8,u0:r(),v0:0,v1:Math.max(1,Math.round(h/8))/8}))}
+    for(let gx=-1120;gx<=1120;gx+=54)for(let gz=-1120;gz<=1120;gz+=54){const x=gx+r()*10,z=gz+r()*10,p=[x,z],dist=Math.hypot(x,z);if(dist>1150||r()<.1||ownLot(p,34)||wetAt(p)||parkAt(p)||bank(p))continue;const [m,an]=gap(p);if(m<25)continue;const w=Math.min(44,m*1.25)*(.82+r()*.18),d=Math.min(44,m*1.25)*(.82+r()*.18);if(others.some(o=>Math.hypot(o.p[0]-x,o.p[1]-z)<o.w*.6+28))continue;
+      const low=this.b.city==='da-nang'?.42:1,h=dist<460?12+r()*(8+dist*.085)*(low<1?.6:1):18+Math.pow(r(),2.4)*(dist>640?170:95)*low;g.push(prism(turned(x,z,w,d,an),-1,h,{bay:8,u0:r(),v0:0,v1:Math.max(1,Math.round(h/8))/8}))}
     if(g.length)this.add(mergeGeometries(g),cm);
     // Cây hai bên đường và trong công viên
     const T=[];for(const x of [...roads].sort((a,b)=>a.d-b.d)){if(x.d>520||T.length>380)continue;for(let d=10;d<x.len;d+=29)for(const sd of [-1,1]){const [px,pz,an]=x.at(d+sd*5),o=x.w+7,p=[px+Math.cos(an)*o*sd,pz-Math.sin(an)*o*sd];if(Math.hypot(...p)>560||ownLot(p,-3)||wetAt(p)||gap(p,x)[0]<5)continue;T.push([...p,x.cls==='c'?4.6:6.2])}}
@@ -277,8 +278,8 @@ function explorer(){
   const P=new THREE.Vector3();
   function placePins(){
     if(JSON.stringify(units.map(u=>[u.floor,u.area,u.status]))!==pinKey)makePins();
-    pins.style.opacity=grow<1?0:1;[...pins.children].forEach(b=>{const f=+b.dataset.pin;let x=-1e9,y=0;for(const p of world.plan(f)){P.set(p[0],world.base+(f-4.5)*world.fh,p[1]).project(cam);const sx=(P.x+1)/2*W;if(sx>x){x=sx;y=(1-P.y)/2*H}}
-      const w=b.offsetWidth||120;b.style.transform=`translate(${Math.min(x+16,W-w-8).toFixed(1)}px,${(y-b.offsetHeight/2).toFixed(1)}px)`;b.classList.toggle('is-on',f===selected)});
+    pins.style.opacity=grow<1?0:1;let floorY=-1e9;[...pins.children].sort((p,q)=>q.dataset.pin-p.dataset.pin).forEach(b=>{const f=+b.dataset.pin;let x=-1e9,y=0;for(const p of world.plan(f)){P.set(p[0],world.base+(f-4.5)*world.fh,p[1]).project(cam);const sx=(P.x+1)/2*W;if(sx>x){x=sx;y=(1-P.y)/2*H}}
+      const w=b.offsetWidth||120,bh=b.offsetHeight||40;y=Math.max(y,floorY+bh+5);floorY=y;b.style.transform=`translate(${Math.min(x+16,W-w-8).toFixed(1)}px,${(y-b.offsetHeight/2).toFixed(1)}px)`;b.classList.toggle('is-on',f===selected)});
   }
   function size(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height){visible=false;return}W=r.width;H=r.height;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();dirty=true}
   new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0;if(visible&&!world)build()}).observe(canvas);
@@ -289,8 +290,8 @@ function explorer(){
     if(grow<1)grow=Math.min(1,grow+dt/1.5);rise.constant=grow<1?ease(grow)*(world.top+30):1e4;if(grow<1)world.shadow=true;
     if(swing>0&&!drag){swing=Math.max(0,swing-dt/2.6)}if(auto&&!drag)az+=dt*.16;
     if(grow>=1&&lastSel!==selected){lastSel=selected;world.openFloor(selected,az)}
-    const a=az-Math.pow(swing,2)*.9,tall=world.top+26,fit=Math.max(tall*.7/Math.tan(cam.fov*Math.PI/360),(world.b.model.width*.95+40)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect))*(W<600?1.16:1)/zoom;
-    aim(cam,a,el,fit,tall*(W<600?.47:.4));world.tick(clock,dt);cam.updateMatrixWorld();for(const g of world.signs||[]){const q=clamp(g.position.distanceTo(cam.position)/760,.42,1.35);g.scale.set(g.userData.size[0]*q,g.userData.size[1]*q,1)}
+    const a=az-Math.pow(swing,2)*.9,tall=world.top+26,wide=Math.max(tall,262),fit=Math.max(wide*.7/Math.tan(cam.fov*Math.PI/360),(world.b.model.width*.95+40)/(Math.tan(cam.fov*Math.PI/360)*cam.aspect))*(W<600?1.16:1)/zoom;
+    aim(cam,a,el,fit,wide*(W<600?.47:.4)*(tall<wide?.86:1));world.tick(clock,dt);cam.updateMatrixWorld();for(const g of world.signs||[]){const q=clamp(g.position.distanceTo(cam.position)/760,.42,1.35);g.scale.set(g.userData.size[0]*q,g.userData.size[1]*q,1)}
     world.render(cam);placePins();const [nx,nz]=world.north;north.firstChild.style.transform=`rotate(${Math.atan2(nx*Math.cos(a)-nz*Math.sin(a),-nx*Math.sin(a)-nz*Math.cos(a))}rad)`;
   }
   requestAnimationFrame(frame);

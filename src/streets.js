@@ -140,7 +140,54 @@ Hà Huy Tập|c|450,845 1040,820
 Phạm Thái Bường|c|460,745 900,740
 Đường số 14|c|350,440 520,405
 Lê Văn Lương|b|75,680 0,880`),
- water:[poly('120,1100 200,950 330,892 520,887 700,930 1040,960 1040,1100')],river:['Tắc Bà Phố',560,960],parks:[],marks:[]}
+ water:[poly('120,1100 200,950 330,892 520,887 700,930 1040,960 1040,1100')],river:['Tắc Bà Phố',560,960],parks:[],marks:[]},
+bachdang:{k:3,roads:parse(`
+Bạch Đằng|b|760,80 775,230 815,420 850,600 865,680 855,830 845,990
+Trần Phú|a|685,80 708,250 730,450 745,590 755,720 748,880 735,990
+Quang Trung|b|0,385 350,315 530,275 700,240 772,228
+Lê Duẩn|a|-10,710 250,665 480,635 730,605 858,582
+Cầu Sông Hàn|b|858,582 960,570 1040,555 1400,500
+Hải Phòng|c|0,575 230,545 470,515
+Nguyễn Chí Thanh|c|405,80 440,300 475,530 485,640 480,900 470,990
+Lê Lợi|c|350,130 385,330 410,560 425,700 410,900
+Nguyễn Thị Minh Khai|c|215,480 245,640 275,800 305,940
+Ngô Gia Tự|c|70,575 105,720 135,860 160,980
+Hùng Vương|c|130,980 270,945 410,912 735,912 848,910
+Phan Đình Phùng|c|495,730 650,742 845,760
+Yên Bái|c|632,625 645,760 640,905
+Pasteur|c|140,815 270,780 420,745`),
+ water:[poly('805,80 800,250 840,420 872,590 880,700 872,990 1190,990 1190,80')],boats:poly('990,60 1010,500 1030,1000'),river:['Sông Hàn',985,330],
+ parks:[poly('10,800 85,780 105,870 25,890')],
+ marks:marks(`Chợ Hàn|782,950\nThành Điện Hải|540,165\nTrung tâm Hành chính|640,112\nSân vận động Chi Lăng|45,835`)},
+nguyenvanlinh:{k:3,roads:parse(`
+Nguyễn Văn Linh|a|-10,818 210,775 440,735 600,712 755,703 1040,685
+Ông Ích Khiêm|b|480,80 525,240 590,380 670,540 755,703
+Hoàng Diệu|b|755,703 760,990
+Hàm Nghi|b|160,480 185,650 208,775
+Lê Đình Lý|b|208,775 225,870 240,990
+Hùng Vương|c|345,102 480,80 640,58
+Đỗ Quang|c|260,590 290,755 305,870
+Triệu Nữ Vương|c|660,80 700,260 725,460 752,700
+Nguyễn Trãi|c|580,315 720,305 840,300
+Đoàn Thị Điểm|c|660,165 830,140
+Huỳnh Thúc Kháng|c|875,697 865,990
+Đào Duy Anh|c|85,880 218,860`),
+ water:[],parks:[poly('780,722 870,715 880,755 800,762')],marks:marks(`Đình làng Phước Ninh|836,740`)},
+quangtruong:{k:3,roads:parse(`
+30 Tháng 4|a|0,660 170,645 350,620 550,598
+30 Tháng 4|c|560,695 700,685
+30 Tháng 4|c|545,520 690,510
+2 Tháng 9|a|625,80 660,300 685,500 705,680 730,880 745,990
+Núi Thành|b|485,80 515,300 540,520 560,740 585,990
+Bạch Đằng|b|785,80 810,300 835,500 850,710
+Lê Thanh Nghị|b|155,480 175,650 190,840 215,990
+Phan Đăng Lưu|b|215,1000 380,960 560,920 730,890 1040,850
+Ỷ Lan Nguyên Phi|c|0,610 140,580 460,545
+Nguyễn Sơn Trà|c|505,268 640,250
+Hàn Thuyên|c|0,752 140,735 470,690`),
+ water:[poly('860,80 905,170 925,290 1000,200 1040,250 1200,250 1200,80')],river:['Sông Hàn',985,150],
+ parks:[poly('570,535 660,528 680,675 580,682'),poly('715,520 805,515 825,680 730,690')],
+ marks:marks(`Quảng trường 29 Tháng 3|622,605\nĐài tưởng niệm Liệt sĩ|783,590\nCông viên Châu Á|945,372`)}
 };
 // Vị trí tòa nhà trên bản đồ: cụm, điểm, đường mặt tiền
 export const PLACES=Object.fromEntries(`
@@ -180,4 +227,14 @@ cobi phumyhung 697,355 Hoàng Văn Thái
 hongfu phumyhung 604,461 Đường số 8
 1hub-2 congnghecao 530,530 Đường D1
 mapletree namsaigon 440,490 Nguyễn Văn Linh
+dn-indochina bachdang 808,772 Bạch Đằng
+dn-software-park bachdang 575,205 Quang Trung
+dn-crystal bachdang 22,625 Hải Phòng
+dn-vinh-trung nguyenvanlinh 425,135 Hùng Vương
+dn-post-office nguyenvanlinh 590,752 Nguyễn Văn Linh
+dn-phi-long nguyenvanlinh 652,672 Nguyễn Văn Linh
+dn-shb nguyenvanlinh 975,655 Nguyễn Văn Linh
+dn-thanh-loi nguyenvanlinh 262,845 Lê Đình Lý
+dn-pvfc quangtruong 437,583 30 Tháng 4
+dn-viettel quangtruong 625,440 2 Tháng 9
 `.trim().split('\n').map(l=>{const [id,map,p,...f]=l.split(' ');return [id,{map,p:p.split(',').map(Number),front:f.join(' ')}]}));

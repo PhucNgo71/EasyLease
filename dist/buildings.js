@@ -8,7 +8,7 @@ const BUILDINGS=[
 // Vị trí và hình ảnh: mở trực tiếp từ Google Maps theo tên + địa chỉ (q). Danh sách tên, địa chỉ, số tầng
 // tổng hợp từ thông tin công khai ngày 22/12/2026, CHƯA xác minh với chủ tòa nhà. floors=0: chưa có số tầng tin cậy
 // (mô hình 3D dùng số tầng giả định). Diện tích sàn, trần, chứng nhận, giá thuê: để "cần xác nhận".
-const DISTRICTS=[['all','Tất cả'],['saigon','Trung tâm · Quận 1 cũ'],['thu-thiem','Thủ Thiêm'],['quan-3','Quận 3 cũ'],['quan-7','Phú Mỹ Hưng · Quận 7 cũ'],['thu-duc','Khu Công nghệ cao']];
+const DISTRICTS=[['all','Tất cả'],['saigon','Trung tâm · Quận 1 cũ'],['thu-thiem','Thủ Thiêm'],['quan-3','Quận 3 cũ'],['quan-7','Phú Mỹ Hưng · Quận 7 cũ'],['thu-duc','Khu Công nghệ cao'],['da-nang','Đà Nẵng']];
 [
 // id, tên, khu, địa chỉ, số tầng (0 = chưa rõ), bối cảnh 3D
 ['marina-ifc','Saigon Marina IFC','saigon','2 Tôn Đức Thắng, Sài Gòn, TP.HCM',55,'river-front'],
@@ -45,14 +45,36 @@ const DISTRICTS=[['all','Tất cả'],['saigon','Trung tâm · Quận 1 cũ'],['
 ['1hub-2','Saigon 1Hub Tower 2','thu-duc','Lô C1-2, đường D1, Khu Công nghệ cao, Tăng Nhơn Phú, TP.HCM',0,'boulevard']
 ].forEach(([id,name,district,address,floors,ctx],i)=>{
   const levels=floors||[18,20,16,22][i%4],n=levels-4,at=k=>Math.min(levels-1,Math.max(6,5+Math.round(n*k)));
-  BUILDINGS.push({id,name,district,address,levels,levelsKnown:!!floors,ctx,unverified:true,
+  BUILDINGS.push({id,name,district,address,levels,levelsKnown:!!floors,ctx,unverified:true,grade:'A',
     zone:district==='saigon'?'Trung tâm · '+address.split(',')[0].replace(/^[\dA-Z–\-]+\s(?=\D)/,''):DISTRICTS.find(d=>d[0]===district)[1],
     floorplate:null,ceiling:null,cert:null,description:`Tòa nhà văn phòng hạng A tại ${address}.`,
     model:{height:Math.round(Math.min(340,n*8)),width:96+(i*37)%44,depth:70+(i*23)%28,podium:20+(i*7)%12,chamfer:(i%3)*4},
     units:[{floor:at(.25),area:160},{floor:at(.55),area:400},{floor:at(.85),area:1000}]});
 });
+// The Kross: có thông số từ CBRE
+Object.assign(BUILDINGS.find(b=>b.id==='kross'),{levels:36,levelsKnown:true,unverified:false,floorplate:'985–1.028',source:'https://www.cbrevietnam.com/properties/office-for-lease/ho-chi-minh/district-1/the-kross',sourceName:'CBRE Việt Nam',model:{height:246,width:112,depth:84,podium:24,chamfer:0},units:[{floor:12,area:160},{floor:21,area:400},{floor:31,area:985}]});
+// ---- Đà Nẵng ---- (nguồn CBRE Việt Nam, xem ngày 22/12/2026; các tòa không có nguồn thì để chưa xác minh)
+const CBRE_DN='https://www.cbrevietnam.com/properties/office-for-lease/da-nang/';
+[
+// id, tên, địa chỉ, số tầng (0 = chưa rõ), sàn, trần, trang CBRE, hạng, ghi chú
+['indochina','Indochina Riverside Towers','74 Bạch Đằng, Hải Châu, Đà Nẵng',12,'665,8','2,65','indochina-riverside-towers',null,'Khối văn phòng 12 tầng trong tổ hợp căn hộ, thương mại nhìn ra sông Hàn.'],
+['viettel','Viettel TechHub Đà Nẵng','Đường 2 Tháng 9, Hòa Cường, Đà Nẵng',18,'1.285','2,7','viettel-techhub-danang','A','Dự kiến hoàn thành quý 2/2027. Chưa có số nhà, vị trí trên mô hình chỉ là đặt tạm trên đường 2 Tháng 9.'],
+['crystal','Crystal Tower','65 Hải Phòng, Hải Châu, Đà Nẵng',26,'1.600','2,6','crystal-tower',null,'Hoàn thành năm 2020, gần giao lộ Hải Phòng và Ngô Gia Tự. Google Maps chưa có địa điểm mang tên này, cần xác nhận tên hiện tại.'],
+['pvfc','PVFC Building (PVcomBank)','2 đường 30 Tháng 4, Hòa Cường, Đà Nẵng',15,null,null,'pvfc-building',null,'15 tầng văn phòng, hoàn thành năm 2010.'],
+['vinh-trung','Vĩnh Trung Plaza','Hùng Vương, Thanh Khê, Đà Nẵng',13,'725','3,2','vinh-trung-plaza',null,'Tổ hợp thương mại và văn phòng, hoàn thành năm 2008.'],
+['post-office','Tòa nhà Bưu điện','155 Nguyễn Văn Linh, Thanh Khê, Đà Nẵng',11,null,null,'post-office',null,'Tổng diện tích cho thuê 14.449 m² theo CBRE.'],
+['software-park','Công viên phần mềm Đà Nẵng','2 Quang Trung, Hải Châu, Đà Nẵng',0,null,null,null,null,'Khu công nghệ thông tin tập trung, phù hợp doanh nghiệp phần mềm.'],
+['phi-long','Tòa nhà Phi Long','52 Nguyễn Văn Linh, Hải Châu, Đà Nẵng',0,null,null,null,null,'Tòa nhà văn phòng trên trục Nguyễn Văn Linh.'],
+['shb','Tòa nhà SHB Đà Nẵng','6 Nguyễn Văn Linh, Hải Châu, Đà Nẵng',0,null,null,null,null,'Tòa nhà văn phòng gần đầu đường Nguyễn Văn Linh, phía sông Hàn.'],
+['thanh-loi','Thành Lợi Building','3 Lê Đình Lý, Thanh Khê, Đà Nẵng',0,null,null,null,null,'Tòa nhà văn phòng gần giao lộ Nguyễn Văn Linh và Lê Đình Lý.']
+].forEach(([id,name,address,floors,floorplate,ceiling,page,grade,description],i)=>{
+  const levels=floors||[14,16,12,15][i%4],n=levels-4,at=k=>Math.min(levels-1,Math.max(6,5+Math.round(n*k))),full=floorplate?Math.floor(Number(floorplate.replace('.','').replace(',','.'))):700;
+  BUILDINGS.push({id:'dn-'+id,name,district:'da-nang',city:'da-nang',zone:'Đà Nẵng · '+address.split(',').at(-2).trim(),address,levels,levelsKnown:!!floors,unverified:!page,grade,floorplate,ceiling,cert:null,description,placeApprox:id==='viettel',
+    source:page&&CBRE_DN+page,sourceName:page&&'CBRE Việt Nam',model:{height:Math.max(76,Math.round(n*9)),width:92+(i*29)%36,depth:68+(i*17)%22,podium:20+(i*5)%9,chamfer:(i%3)*4},
+    units:[{floor:at(.15),area:150},{floor:at(.5),area:300},{floor:at(.85),area:full}]});
+});
 // Địa chỉ theo lô không tìm được trên Google Maps: dùng tên địa điểm của Google
-const MAP_NAME={opusk:'The Opusk, Lương Định Của, Thủ Thiêm','1hub-2':'OneHub Saigon, đường D1, Khu Công nghệ cao'};
+const MAP_NAME={opusk:'The Opusk, Lương Định Của, Thủ Thiêm','1hub-2':'OneHub Saigon, đường D1, Khu Công nghệ cao','dn-crystal':'65 Hải Phòng, Hải Châu, Đà Nẵng','dn-viettel':'Đường 2 Tháng 9, Hòa Cường, Đà Nẵng','dn-post-office':'155 Nguyễn Văn Linh, Thanh Khê, Đà Nẵng','dn-pvfc':'PVcomBank, 2 đường 30 Tháng 4, Đà Nẵng','dn-shb':'SHB, 06 Nguyễn Văn Linh, Đà Nẵng','dn-software-park':'Công viên phần mềm 02 Quang Trung, Đà Nẵng'};
 const mapQuery=b=>encodeURIComponent(MAP_NAME[b.id]||b.name+', '+b.address.replace(/–/g,'-'));
 const mapLink=b=>'https://www.google.com/maps/search/?api=1&query='+mapQuery(b);
 const mapEmbed=(b,type='k')=>'https://maps.google.com/maps?q='+mapQuery(b)+'&hl=vi&t='+type+'&z=18&output=embed';
