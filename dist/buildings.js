@@ -51,7 +51,9 @@ const DISTRICTS=[['all','Tất cả'],['saigon','Trung tâm · Quận 1 cũ'],['
     model:{height:Math.round(Math.min(340,n*8)),width:96+(i*37)%44,depth:70+(i*23)%28,podium:20+(i*7)%12,chamfer:(i%3)*4},
     units:[{floor:at(.25),area:160},{floor:at(.55),area:400},{floor:at(.85),area:1000}]});
 });
-const mapQuery=b=>encodeURIComponent(b.name+', '+b.address.replace(/–/g,'-'));
+// Địa chỉ theo lô không tìm được trên Google Maps: dùng tên địa điểm của Google
+const MAP_NAME={opusk:'The Opusk, Lương Định Của, Thủ Thiêm','1hub-2':'OneHub Saigon, đường D1, Khu Công nghệ cao'};
+const mapQuery=b=>encodeURIComponent(MAP_NAME[b.id]||b.name+', '+b.address.replace(/–/g,'-'));
 const mapLink=b=>'https://www.google.com/maps/search/?api=1&query='+mapQuery(b);
 const mapEmbed=(b,type='k')=>'https://maps.google.com/maps?q='+mapQuery(b)+'&hl=vi&t='+type+'&z=18&output=embed';
 window.currentBuilding=BUILDINGS[0];
