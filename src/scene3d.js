@@ -20,8 +20,14 @@ const STYLE={
   hallmark:{glass:['#2f5876','#3f6d8c','#527f9b'],slab:'#c9d2d6',fins:'corner',crown:'frame',ctx:'river-left',seed:11},
   mett:{glass:['#4a7f8e','#5d95a0','#78abb1'],slab:'#f2f1ea',slabOut:2.6,round:26,crown:'garden',ctx:'river-left',seed:29},
   deutsches:{glass:['#50627a','#60758d','#788da2'],slab:'#d8d4c8',fins:'dense',crown:'slope',ctx:'boulevard',seed:47},
+  bitexco:{glass:['#3f6f92','#5385a6','#6d9cb9'],slab:'#dbe4e8',taper:true,round:44,crown:'none',helipad:52,ctx:'river-front',seed:131},
   nexus:{glass:['#3a6480','#4b7a92','#6793a6'],slab:'#dfe5e6',stack:true,round:8,crown:'garden',ctx:'river-front',seed:83}
 };
+
+// Tòa nhà chưa có kiểu riêng: chọn dáng theo id, ổn định giữa các lần mở
+const GLASS=[['#2f5876','#3f6d8c','#527f9b'],['#4a7f8e','#5d95a0','#78abb1'],['#50627a','#60758d','#788da2'],['#3d6f6a','#4f847d','#6a9c93'],['#5a6a78','#6d7e8b','#8595a0'],['#2c4f7c','#3b6496','#5480ac']];
+const FORMS=[{fins:'corner',crown:'frame'},{slabOut:2.4,round:22,crown:'garden'},{fins:'dense',crown:'slope'},{stack:true,round:8,crown:'garden'},{round:34,crown:'frame'},{fins:'dense',crown:'frame'},{slabOut:1.8,crown:'garden'},{round:12,crown:'slope'}];
+function styleOf(b){if(STYLE[b.id])return STYLE[b.id];const n=BUILDINGS.indexOf(b);return {glass:GLASS[(n*5+1)%GLASS.length],slab:['#c9d2d6','#f2f1ea','#d8d4c8','#dfe5e6'][n%4],...FORMS[n%FORMS.length],ctx:b.ctx||'city',seed:101+n*17}}
 
 function rect(w,d,c=0,ox=0,oz=0,seg=1){ // mặt bằng chữ nhật, góc vát (seg=1) hoặc bo tròn (seg>1)
   const pts=[],a=w/2,b=d/2;
@@ -68,7 +74,7 @@ function envFor(renderer,mode){
 
 class World{
   constructor(renderer,b){
-    this.r=renderer;this.b=b;const st=this.st=STYLE[b.id]||STYLE.hallmark,cfg=b.model;
+    this.r=renderer;this.b=b;const st=this.st=styleOf(b),cfg=b.model;
     this.scene=new THREE.Scene();this.scene.fog=new THREE.Fog('#fff',900,2100);this.mode='day';this.v=null;this.rand=rng(st.seed);
     this.sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,20),skyMat());this.scene.add(this.sky);
     this.sun=new THREE.DirectionalLight('#fff',3);this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);Object.assign(this.sun.shadow.camera,{left:-330,right:330,top:360,bottom:-230,near:50,far:1100});this.sun.shadow.bias=-.0006;this.sun.shadow.normalBias=1.2;
@@ -83,6 +89,7 @@ class World{
   plan(f){ // mặt bằng theo tầng
     const {width:w,depth:d,chamfer}=this.b.model,st=this.st;
     if(st.stack){const n=this.b.levels-4,k=Math.floor((f-5)/n*3),gap=this.isGap(f);const o=[[0,0],[9,-5],[-7,4]][k];return rect(w-(gap?22:0)-k*4,d-(gap?18:0)-k*2,st.round,o[0],o[1],5)}
+    if(st.taper){const t=(f-5)/(this.b.levels-5),k=(t<.35?.86+.14*Math.sin(t/.35*Math.PI/2):1-Math.pow((t-.35)/.65,2.1)*.62);return rect(w*k,d*k*1.15,Math.min(w*k,d*k*1.15)*.46,0,0,9)}
     return rect(w,d,st.round||chamfer,0,0,st.round?7:1);
   }
   isGap(f){if(!this.st.stack)return false;const n=this.b.levels-4,k=x=>Math.floor((x-5)/n*3);return f>5&&k(f)!==k(f-1)}
@@ -93,7 +100,7 @@ class World{
     this.on=this.glass.clone();this.on.emissiveMap=null;this.on.emissive.set('#2368d8');this.on.emissiveIntensity=.85;
     const white=this.mat({color:st.slab,roughness:.6}),slabs=[],green=[];
     for(let f=5;f<=b.levels;f++){
-      const y=this.base+(f-5)*fh,row=(f*5)%8,fp=this.plan(f),m=this.add(prism(fp,y,fh,{u0:(f*7%32)/32,v0:row/8+.002,v1:(row+1)/8-.002,cap:f===b.levels||st.stack}),this.glass);
+      const y=this.base+(f-5)*fh,row=(f*5)%8,fp=this.plan(f),m=this.add(prism(fp,y,fh,{u0:(f*7%32)/32,v0:row/8+.002,v1:(row+1)/8-.002,cap:f===b.levels||st.stack||st.taper}),this.glass);
       m.userData.floor=f;this.floors.set(f,m);
       const out=st.slabOut||.7,cx=fp.reduce((s,p)=>s+p[0],0)/fp.length,cz=fp.reduce((s,p)=>s+p[1],0)/fp.length,e=p=>[p[0]+Math.sign(p[0]-cx)*out,p[1]+Math.sign(p[1]-cz)*out];
       slabs.push(prism(fp.map(e),y-.5,st.slabOut?1.5:.9));
@@ -109,6 +116,7 @@ class World{
     const fp=this.plan(b.levels);
     if(st.fins==='corner')fp.forEach(([x,z])=>slabs.push(boxGeo(x,this.base,z,1.5,cfg.height+7,1.5)));
     if(st.fins==='dense'){const w=cfg.width/2,d=cfg.depth/2;for(let x=-w;x<=w+.1;x+=cfg.width/14)for(const z of [-d-1,d+1])slabs.push(boxGeo(x,this.base,z,.9,cfg.height,2.2));for(let z=-d;z<=d+.1;z+=cfg.depth/11)for(const x of [-w-1,w+1])slabs.push(boxGeo(x,this.base,z,2.2,cfg.height,.9))}
+    if(st.helipad){const y=this.base+(st.helipad-5)*fh,c=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;c.push([cfg.width*.5+16+Math.cos(a)*27,-Math.sin(a)*-27])}slabs.push(prism(c,y,2.4),boxGeo(cfg.width*.32,y-3,0,cfg.width*.5,3,16))}
     // Mái
     const T=this.top;slabs.push(prism(fp,T,1.4));
     if(st.crown==='frame'){for(const y of [T+6,T+1.4])slabs.push(prism(fp.map(p=>[p[0]*1.01,p[1]*1.01]),y,y>T+3?1.2:.3,{cap:false}));this.add(prism(fp.map(p=>[p[0]*.72,p[1]*.7]),T+1,8,{v0:0,v1:.125}),this.glass)}
@@ -126,7 +134,7 @@ class World{
     const dash=[];for(let x=-900;x<900;x+=24)dash.push(boxGeo(x,-.8,132,10,.12,.9));for(let z=-900;z<900;z+=24)dash.push(boxGeo(146,-.75,z,.9,.12,10));this.add(mergeGeometries(dash),this.mat({color:'#f2f3ee'}),{cast:false});
     // Sông
     this.wet=null;
-    if(ctx!=='boulevard'){
+    if(ctx.startsWith('river')){
       const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8080ff';g.fillRect(0,0,256,256);
       for(let i=0;i<520;i++){const x=r()*256,y=r()*256,w=8+r()*26;g.fillStyle=r()<.5?'rgba(128,165,235,.35)':'rgba(128,92,235,.35)';for(const ox of [0,-256]){g.beginPath();g.ellipse(x+ox,y,w,1.6,0,0,7);g.fill()}}
       const n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(ctx==='river-left'?10:26,ctx==='river-left'?40:9);this.wet=n;
@@ -134,7 +142,7 @@ class World{
       const w=this.add(ctx==='river-left'?new THREE.PlaneGeometry(430,4200):new THREE.PlaneGeometry(4200,400),wm,{cast:false});w.rotation.x=-Math.PI/2;w.position.set(ctx==='river-left'?-465:0,-.6,ctx==='river-left'?0:392);
       this.add(ctx==='river-left'?boxGeo(-248,-1.2,0,5,2.6,4200):boxGeo(0,-1.2,190,4200,2.6,5),this.mat({color:'#e3e3db'}));
       for(let i=0;i<3;i++)this.boat(i);
-    }else flat(0,215,1600,120,'#7fa277',-1);
+    }else if(ctx==='boulevard')flat(0,215,1600,120,'#7fa277',-1);
     // Khối nhà xung quanh
     const [map,em]=facade(['#a9bac4','#b7c5cd','#9db0bc'],st.seed+5,true),cm=this.mat({map,emissiveMap:em,emissive:'#fff',emissiveIntensity:0,roughness:.75});this.lit.push([cm,.75]);const g=[];
     const blocked=(x,z,s)=>{if(Math.abs(z-132)<30+s||Math.abs(x-146)<30+s)return true;if(Math.abs(x)<125+s&&Math.abs(z)<105+s)return true;if(ctx==='river-left'&&x<-225+s&&x>-700-s)return true;if(ctx==='river-front'&&z>150)return z<610+s;if(ctx==='boulevard'&&z>150&&z<285+s)return true;return z>150&&z<420&&x>-240&&x<250};
@@ -187,7 +195,7 @@ class World{
     this.r.toneMappingExposure=v.exp;
   }
   render(cam){this.r.shadowMap.needsUpdate=!!this.shadow;this.shadow=false;this.r.render(this.scene,cam)}
-  dispose(){this.scene.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.emissiveMap?.dispose();o.material.normalMap?.dispose();o.material.dispose()}});this.sun.shadow.map?.dispose()}
+  dispose(){this.scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();if(o.material){o.material.map?.dispose();o.material.emissiveMap?.dispose();o.material.normalMap?.dispose();o.material.dispose()}});this.sun.shadow.map?.dispose()}
 }
 
 function makeRenderer(canvas){const r=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.toneMapping=THREE.ACESFilmicToneMapping;return r}
@@ -252,23 +260,22 @@ function cards(){
   const TW=720,TH=560;
   const init=()=>{if(renderer)return;renderer=makeRenderer(document.createElement('canvas'));renderer.setPixelRatio(1);renderer.setSize(TW,TH,false);cam.aspect=TW/TH;cam.updateProjectionMatrix();renderer.clippingPlanes=[rise]};
   function draw(c,dt){
-    init();let w=worlds.get(c.b.id);if(!w){w=new World(renderer,c.b);worlds.set(c.b.id,w)}
+    init();let w=worlds.get(c.b.id);if(w)worlds.delete(c.b.id);else w=new World(renderer,c.b);worlds.set(c.b.id,w);
     const keep=rise.constant;rise.constant=c.grow<1?ease(c.grow)*(w.top+30):1e4;
-    aim(cam,.62+c.turn,.17,800,124);w.tick(c.t,dt);w.shadow=c.grow<1||!c.done;w.render(cam);c.ctx.drawImage(renderer.domElement,0,0);rise.constant=keep;if(c.grow>=1)c.done=true;
+    {const k=Math.max(1,w.top/262);aim(cam,.62+c.turn,.17,800*k,124*k)};w.tick(c.t,dt);w.shadow=c.grow<1||!c.done;w.render(cam);c.ctx.drawImage(renderer.domElement,0,0);rise.constant=keep;if(c.grow>=1)c.done=true;
   }
   let last=0;function loop(now){
     const dt=last?Math.min(.06,(now-last)/1000):.016;last=now;
-    for(const c of live){if(!c.canvas.isConnected){live.delete(c);continue}if(c.grow<1)c.grow=Math.min(1,c.grow+dt/1.4);if(c.over){c.t+=dt;c.speed=Math.min(1,c.speed+dt*2)}else c.speed=Math.max(0,c.speed-dt*2);c.turn+=dt*.45*c.speed;draw(c,dt);if(c.grow>=1&&!c.over&&c.speed<=0)live.delete(c)}
+    let n=0;for(const c of live){if(!c.canvas.isConnected){live.delete(c);continue}if(!c.over&&++n>2)continue;if(c.grow<1)c.grow=Math.min(1,c.grow+dt/1.4);if(c.over){c.t+=dt;c.speed=Math.min(1,c.speed+dt*2)}else c.speed=Math.max(0,c.speed-dt*2);c.turn+=dt*.45*c.speed;draw(c,dt);if(c.grow>=1&&!c.over&&c.speed<=0)live.delete(c)}
+    for(const [id,w] of worlds)if(worlds.size>4&&![...live].slice(0,3).some(c=>c.b.id===id)){w.dispose();worlds.delete(id)}
     if(live.size)requestAnimationFrame(loop);else busy=false}
   const wake=c=>{live.add(c);if(!busy){busy=true;last=0;requestAnimationFrame(loop)}};
   const seen=new Set();
   function decorate(){
     list.querySelectorAll('.building-card').forEach(card=>{
-      if(card.dataset.gl)return;card.dataset.gl='1';const b=BUILDINGS.find(x=>x.name===card.querySelector('h3').textContent),ph=card.querySelector('.building-photo'),img=ph.querySelector('img');if(!b)return;
-      const canvas=document.createElement('canvas');canvas.width=TW;canvas.height=TH;canvas.className='building-model';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Mô hình 3D minh họa ${b.name}`);ph.prepend(canvas);
+      if(card.dataset.gl)return;card.dataset.gl='1';const b=BUILDINGS.find(x=>x.id===card.dataset.building),ph=card.querySelector('.building-photo');if(!b)return;
+      const canvas=document.createElement('canvas');canvas.width=TW;canvas.height=TH;canvas.className='building-model';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Mô hình 3D minh họa ${b.name}`);ph.prepend(canvas);ph.classList.add('has-model');
       const c={b,canvas,ctx:canvas.getContext('2d'),grow:calm||seen.has(b.id)?1:0,turn:0,t:0,speed:0,over:false,done:false};
-      const sw=document.createElement('button');sw.type='button';sw.className='photo-switch';sw.textContent='Ảnh thật';sw.setAttribute('aria-pressed','false');sw.hidden=true;sw.onclick=e=>{e.stopPropagation();const on=ph.classList.toggle('show-photo');sw.textContent=on?'Mô hình 3D':'Ảnh thật';sw.setAttribute('aria-pressed',String(on))};ph.append(sw);
-      img.loading='eager';const ok=()=>{if(img.naturalWidth)sw.hidden=false};img.complete?ok():img.addEventListener('load',ok);
       if(!calm){card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){c.over=true;wake(c)}});card.addEventListener('pointerleave',()=>c.over=false)}
       const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();seen.add(b.id);wake(c)}},{threshold:.15});io.observe(canvas);
     });

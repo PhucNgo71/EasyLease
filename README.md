@@ -62,3 +62,9 @@ Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHu
 - Sau khi sửa nguồn: `npm install` (lần đầu) rồi `npm run build:scene`, commit cả hai file. Vercel vẫn chỉ phục vụ thư mục `dist`, không cần build.
 - Kiểu dáng từng tòa nằm trong `STYLE`, số tầng và kích thước lấy từ `dist/buildings.js`. Hình dáng là minh họa.
 - `dist/scene.js` là cảnh 2D cũ, chỉ dùng khi trình duyệt không hỗ trợ WebGL.
+
+## Danh sách tòa nhà hạng A
+
+- `dist/buildings.js`: 4 tòa có nguồn thông số và 32 tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
+- Vị trí và hình ảnh lấy trực tiếp từ Google Maps (bản đồ nhúng và liên kết), không lưu ảnh của Google trong repo.
+- Muốn hiện ảnh chụp mặt tiền ngay trên thẻ thì cần khóa Google Maps Platform (Places Photos / Street View Static), có tính phí.
