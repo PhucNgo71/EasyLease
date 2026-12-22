@@ -39,7 +39,7 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 - `dist/planner.js`: test-fit, budget và xuất proposal.
 - `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline EasyLease.
 - `dist/coworking-data.js`, `dist/coworking.js`: bảng giá mẫu và tab Coworking.
-- `dist/coworking-layout.js`: sơ đồ chỗ ngồi coworking (vị trí, phòng, chỗ đã có người — dữ liệu mẫu ở đầu file).
+- `dist/coworking-layout.js`: sơ đồ chỗ ngồi coworking theo Co-working Prototype Layout #12 (hot desk #9–#26, chỗ cố định #27–#38, phòng riêng 2 chỗ #1–#8; danh sách chỗ đã có người ở đầu file).
 - `dist/lead.js`: form gửi yêu cầu chung.
 - `dist/negotiation.js`: ưu tiên đàm phán giá thuê.
 - `dist/fit-hint.js`: đánh giá mức đáp ứng brief của từng mặt bằng.

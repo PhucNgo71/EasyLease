@@ -99,8 +99,8 @@
 #cw-map .m-seat.is-selected rect{fill:var(--blue,#205cb7);stroke:var(--blue,#205cb7)}
 #cw-map .m-seat.is-selected text{fill:#fff}
 #cw-map .m-room rect{fill:#fff;stroke:#8ea2bd;stroke-width:1.5}
-#cw-map .m-room .m-room-id{font-size:15px;font-weight:700;fill:#172d49}
-#cw-map .m-room .m-room-cap{font-size:12px;fill:#5d7088}
+#cw-map .m-room .m-room-id{font-size:11px;font-weight:700;fill:#172d49;pointer-events:none}
+
 #cw-map .m-room .m-dot{fill:#b7c3d3}
 #cw-map .m-room[role=button]:hover rect,#cw-map .m-room[role=button]:focus-visible rect{stroke:var(--blue,#205cb7);stroke-width:2.5}
 #cw-map .m-room.is-taken rect{fill:#dfe5ee;stroke:#c3cddb}
@@ -113,3 +113,33 @@
 @media(max-width:800px){.cw-layout{padding:22px 16px 4px}.cw-layout-head{flex-direction:column;align-items:flex-start}.cw-legend{flex-wrap:wrap}}
 .cw-swipe-hint{display:none;margin:0 0 8px;font-size:12px;color:var(--muted,#66768b)}
 @media(max-width:800px){.cw-swipe-hint{display:block}}
+
+/* Prototype Layout #12 */
+#cw-map .m-wall{stroke-width:5}
+#cw-map .m-inwall{fill:none;stroke:#172d49;stroke-width:3}
+#cw-map .m-inwall-thin{fill:none;stroke:#b7c3d3;stroke-width:1}
+#cw-map .m-window{stroke:#7fb0e6;stroke-width:7}
+#cw-map .m-door{stroke:#fff;stroke-width:7}
+#cw-map .m-note{font-size:10px;font-weight:600;letter-spacing:.06em;fill:#7a8aa0}
+#cw-map .m-label{font-size:12px;fill:#5d7088}
+#cw-map .m-label-s{font-size:10px;fill:#7a8aa0}
+#cw-map .m-caption{font-size:12px;fill:#7a8aa0}
+#cw-map .m-furn{fill:#e4e9f0;stroke:#b7c3d3}
+#cw-map .m-furn-light{fill:#f1f4f8;stroke:#c9d3e0}
+#cw-map .m-chair{fill:#fff;stroke:#b7c3d3}
+#cw-map .m-plant{fill:#dbe9df;stroke:#9cc0a7}
+#cw-map .m-room-amen{fill:#f3f5f8;stroke:#c9d3e0}
+#cw-map .m-area{fill:#f3f6fa}
+#cw-map .m-seat .m-seat-chair{fill:#fff;stroke:#8ea2bd;stroke-width:1.5}
+#cw-map .m-seat.is-taken .m-seat-chair{fill:#dfe5ee;stroke:#c3cddb}
+#cw-map .m-seat.is-selected .m-seat-chair{fill:var(--blue,#205cb7);stroke:var(--blue,#205cb7)}
+#cw-map .m-room .m-room-desk{fill:#e4e9f0;stroke:#b7c3d3;stroke-width:1}
+#cw-map .m-room .m-room-num{font-size:10px;font-weight:600;fill:#40536d;pointer-events:none}
+#cw-map .m-room.is-selected .m-room-desk{fill:var(--blue,#205cb7);stroke:var(--blue,#205cb7)}
+#cw-map .m-room.is-selected .m-room-num{fill:#fff}
+#cw-map .m-zone-label{font-size:10px}
+#cw-map .m-note{font-size:9px}
+#cw-map .m-amen .m-zone-label{font-size:10px;fill:#5d7088}
+#cw-map .m-amen .m-note{font-size:9px;fill:#7a8aa0}
+#cw-map .m-amen .m-label{font-size:12px;fill:#5d7088}
+#cw-map .m-amen .m-label-s{font-size:10px;fill:#7a8aa0}

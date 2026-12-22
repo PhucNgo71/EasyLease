@@ -5,7 +5,7 @@ window.COWORKING={
   plans:[
     {id:'hot',name:'Hot desk',desc:'Ngồi chỗ trống bất kỳ trong khu chung',day:250000,month:2500000,furniture:false},
     {id:'fixed',name:'Chỗ ngồi cố định',desc:'Bàn riêng cố định, có tủ khóa',day:350000,month:3500000,furniture:true},
-    {id:'private',name:'Phòng riêng',desc:'Phòng kín cho nhóm, giá tính theo chỗ',day:550000,month:5200000,furniture:true,minSeats:2}
+    {id:'private',name:'Phòng riêng',desc:'Cụm 2 bàn có vách ngăn riêng, giá tính theo chỗ',day:550000,month:5200000,furniture:true,minSeats:2}
   ],
   yearDiscount:0.15,
   // Phụ phí nội thất mỗi chỗ. day = phụ phí theo ngày, month = theo tháng
