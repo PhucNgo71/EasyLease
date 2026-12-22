@@ -55,3 +55,10 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 Import repository với framework `Other`, thư mục gốc repository và Output Directory `dist`. Không cần install hoặc build; `vercel.json` đã khai báo các thiết lập này. Bản demo chỉ phục vụ static files và không cần biến môi trường.
 
 Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHub/Vercel. Module Agent đang được tạm gác và không có trong bản deploy này.
+
+## Cảnh 3D tòa nhà
+
+- Nguồn: `src/scene3d.js` (three.js, giấy phép MIT). Bản chạy: `dist/scene3d.js`, không sửa trực tiếp.
+- Sau khi sửa nguồn: `npm install` (lần đầu) rồi `npm run build:scene`, commit cả hai file. Vercel vẫn chỉ phục vụ thư mục `dist`, không cần build.
+- Kiểu dáng từng tòa nằm trong `STYLE`, số tầng và kích thước lấy từ `dist/buildings.js`. Hình dáng là minh họa.
+- `dist/scene.js` là cảnh 2D cũ, chỉ dùng khi trình duyệt không hỗ trợ WebGL.
