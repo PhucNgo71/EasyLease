@@ -1,6 +1,6 @@
 (()=>{
 const get=id=>document.getElementById(id),detailSelectors=['.explorer','.facts','.building-reference','.spaces','.cta','#transparency'];let chosen=false,sector='office',warehouseBrief=null;const state=new Map([['hallmark',units]]);
-get('brief-date').min=get('date').min;
+get('brief-date').min=get('date').min;get('browse-buildings').textContent=`Khám phá cả ${BUILDINGS.length} tòa nhà`;
 function brief(){return {people:Number(get('brief-people').value),attendance:Number(get('brief-attendance').value),zone:get('brief-zone').value,date:get('brief-date').value,budget:get('brief-budget').value?Number(get('brief-budget').value):null,style:get('brief-style').value}}
 function shortlist(all=false,fresh=true){const b=window.leasingBrief||brief();get('building-collection').hidden=false;get('brief-summary').textContent=`${b.people} nhân sự · ${b.attendance}% hiện diện · ${Math.ceil(b.people*b.attendance/100)} bàn dự kiến${b.date?' · Chuyển vào '+b.date.split('-').reverse().join('/'):''}${b.budget?' · Fit-out dự kiến '+b.budget.toLocaleString('vi-VN')+' tỷ VND':''}`;if(all)zone='all';else if(fresh)zone=b.zone;limit=PAGE;renderBuildings()}
 const PAGE=8,NA='Cần xác nhận';let zone='all',limit=PAGE,media='model';
