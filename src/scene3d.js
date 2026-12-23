@@ -328,6 +328,7 @@ function explorer(){
   function size(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height){visible=false;return}W=r.width;H=r.height;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();dirty=true}
   new ResizeObserver(size).observe(canvas);new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0;if(visible&&!world)build()}).observe(canvas);
 
+  window.buildingShot=()=>{if(!world)return null;world.render(cam);const c=document.createElement('canvas');c.width=720;c.height=560;const s=canvas,k=Math.max(720/s.width,560/s.height),w=720/k,h=560/k;c.getContext('2d').drawImage(s,(s.width-w)/2,(s.height-h)/2,w,h,0,0,720,560);return c};
   function frame(now){
     requestAnimationFrame(frame);if(!visible||document.hidden||!W||!world||box.classList.contains('map-active'))return;
     const dt=last?Math.min(.06,(now-last)/1000):.016;last=now;if(!calm)clock+=dt;
@@ -368,6 +369,29 @@ function explorer(){
   window.addEventListener('building-change',()=>{if(world||visible)build()});
 }
 
+// ================= Trang đầu: hình lớn, đổi tòa theo visual.js =================
+function hero(){
+  const canvas=document.getElementById('hero-view');if(!canvas)return;const cam=new THREE.PerspectiveCamera(30,2,20,5000);
+  let renderer=null,world=null,id=null,W=0,H=0,az=.6,spin=0,grow=1,last=0,clock=0,on=false,hold=null,moved=0,lift=0;
+  const size=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!renderer)return;W=r.width;H=r.height;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};
+  const load=()=>{if(!on||id===window.heroBuilding)return;const b=BUILDINGS.find(v=>v.id===window.heroBuilding);if(!b)return;if(!renderer){renderer=makeRenderer(canvas);renderer.clippingPlanes=[rise];size()}id=b.id;world?.dispose();world=new World(renderer,b);az=(world.home??.6)-.35;grow=calm?1:0;lift=1.5};
+  new ResizeObserver(size).observe(canvas);
+  new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;last=0;load()},{threshold:.05}).observe(canvas);window.addEventListener('hero-building',load);
+  canvas.addEventListener('pointerdown',e=>{hold=e.clientX;moved=0;spin=0;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(hold==null)return;const d=e.clientX-hold;hold=e.clientX;moved+=Math.abs(d);az-=d*.006;spin=clamp(-d*.3,-3,3)});
+  ['pointerup','pointercancel'].forEach(k=>canvas.addEventListener(k,e=>{if(hold==null)return;hold=null;if(calm)spin=0;if(k==='pointerup'&&moved<5)document.getElementById('hero-open').click()}));
+  function frame(now){
+    requestAnimationFrame(frame);if(!on||!W||!world||document.hidden)return;const dt=last?Math.min(.06,(now-last)/1000):.016;last=now;const go=!calm&&!window.heroPaused;
+    if(go)clock+=dt;if(grow<1)grow=Math.min(1,grow+dt/1.6);if(hold==null){az+=spin*dt;spin*=Math.exp(-dt*2.4);if(go)az+=dt*.11}
+    if(go&&(lift-=dt)<0){lift=5;world.lift.to=5+Math.floor(Math.random()*(world.b.levels-5))}
+    const keep=rise.constant;rise.constant=grow<1?ease(grow)*(world.top+30):1e4;if(grow<1)world.shadow=true;
+    const tall=world.top+30,wide=Math.max(tall,250),fit=Math.max(wide*.64/Math.tan(cam.fov*Math.PI/360),(world.b.model.width+70)*.5/(Math.tan(cam.fov*Math.PI/360)*cam.aspect));
+    aim(cam,az,.17,fit,wide*.4);world.tick(clock,dt);cam.updateMatrixWorld();for(const g of world.signs||[]){const q=clamp(g.position.distanceTo(cam.position)/900,.4,1.2);g.scale.set(g.userData.size[0]*q,g.userData.size[1]*q,1)}
+    world.render(cam);rise.constant=keep;
+  }
+  requestAnimationFrame(frame);
+}
+
 // ================= Bước 2: thẻ tòa nhà =================
 function cards(){
   const list=document.getElementById('building-cards');let renderer=null,busy=false;const worlds=new Map(),cam=new THREE.PerspectiveCamera(26,1.5,20,5000),live=new Set();
@@ -399,5 +423,5 @@ function cards(){
 }
 
 const probe=document.createElement('canvas').getContext('webgl2');
-if(probe){probe.getExtension('WEBGL_lose_context')?.loseContext();explorer();cards()}
+if(probe){probe.getExtension('WEBGL_lose_context')?.loseContext();explorer();hero();cards()}
 else{const s=document.createElement('script');s.src='scene.js';document.body.append(s)}

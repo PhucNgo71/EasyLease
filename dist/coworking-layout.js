@@ -28,8 +28,8 @@
 
   // ---- Khung HTML ----
   const box=document.createElement('div');box.className='cw-layout';
-  box.innerHTML=`<div class="cw-layout-head"><div><span class="eyebrow">SƠ ĐỒ CHỖ NGỒI · PROTOTYPE LAYOUT #12</span><h3>Chọn vị trí trên mặt bằng</h3><p>Bấm vào bàn còn trống để chọn, bấm lần nữa để bỏ. Bấm vào khu khác trên sơ đồ để đổi hình thức thuê. Phòng riêng là cụm 2 bàn có vách ngăn, bấm để chọn cả cụm.</p></div><ul class="cw-legend"><li><i class="lg-free"></i>Còn trống</li><li><i class="lg-taken"></i>Đã có người</li><li><i class="lg-sel"></i>Bạn chọn</li></ul></div><p class="cw-swipe-hint">Vuốt ngang để xem toàn bộ sơ đồ.</p><div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Sơ đồ mặt bằng coworking"></svg></div><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p>`;
-  sec.querySelector('.cw-quote').before(box);
+  box.innerHTML=`<div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Sơ đồ mặt bằng coworking"></svg></div><ul class="cw-legend"><li><i class="lg-free"></i>Còn trống</li><li><i class="lg-taken"></i>Đã có người</li><li><i class="lg-sel"></i>Bạn chọn</li><li class="cw-swipe-hint">Vuốt ngang để xem hết sơ đồ</li></ul><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p><div class="cw-layout-head"><h3>Chọn vị trí trên mặt bằng</h3><p>Bấm vào bàn còn trống để chọn, bấm lần nữa để bỏ. Bấm vào khu khác để đổi hình thức thuê. Phòng riêng là cụm 2 bàn có vách ngăn.</p></div>`;
+  sec.prepend(box);
   const svg=get('cw-map');
   const mk=(tag,attrs={},text)=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!=null)e.textContent=text;return e};
   const R=(x,y,w,h,cls,extra={})=>mk('rect',{x:X(x),y:Y(y),width:S(w),height:S(h),class:cls,...extra});

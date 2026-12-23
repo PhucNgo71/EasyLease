@@ -12,7 +12,7 @@
 
   // Khu vực nội dung
   const sec=document.createElement('div');sec.id='coworking-intake';sec.hidden=true;
-  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt,<br>nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để EasyLease giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo.<br>EasyLease xác nhận chỗ trống và báo giá chính thức.</div></div>
+  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt, nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để EasyLease giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo. EasyLease xác nhận chỗ trống và báo giá chính thức.</div></div>
   <form id="cw-form" novalidate><div class="intake-fields">
     <fieldset class="cw-plans full"><legend>Hình thức</legend>${D.plans.map((p,i)=>`<label class="cw-option"><input type="radio" name="cw-plan" value="${p.id}" ${i===0?'checked':''}><span><b>${p.name}</b><small>${p.desc}</small><small class="cw-price">${vnd(p.day)}/ngày · ${vnd(p.month)}/tháng</small></span></label>`).join('')}</fieldset>
     <label>Số chỗ<input id="cw-seats" type="number" min="1" max="50" value="1" required></label>

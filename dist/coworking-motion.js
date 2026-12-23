@@ -169,7 +169,7 @@
   // Nút điều khiển
   const bar2=document.createElement('div');bar2.className='cw-motion-bar';
   bar2.innerHTML='<span>Người trên sơ đồ là minh họa, không phải tình trạng thực tế.</span><button type="button" id="cw-replay">Dựng lại mặt bằng</button><button type="button" id="cw-pause" aria-pressed="false">Tạm dừng chuyển động</button>';
-  box.querySelector('.cw-map-scroll').after(bar2);
+  box.querySelector('.cw-layout-head').after(bar2);
   const label=()=>{get('cw-pause').textContent=paused?'Bật chuyển động':'Tạm dừng chuyển động';get('cw-pause').setAttribute('aria-pressed',String(paused));get('cw-replay').disabled=paused};
   get('cw-pause').onclick=()=>{paused=!paused;if(paused)finishMine();else startGuests();label();sync()};
   get('cw-replay').onclick=build;
