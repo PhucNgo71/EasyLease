@@ -12,7 +12,7 @@
 
   // Khu vực nội dung
   const sec=document.createElement('div');sec.id='coworking-intake';sec.hidden=true;
-  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt,<br>nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để EasyLease giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo.<br>EasyLease xác nhận chỗ trống và báo giá chính thức.</div></div>
+  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt, nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để EasyLease giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo. EasyLease xác nhận chỗ trống và báo giá chính thức.</div></div>
   <form id="cw-form" novalidate><div class="intake-fields">
     <fieldset class="cw-plans full"><legend>Hình thức</legend>${D.plans.map((p,i)=>`<label class="cw-option"><input type="radio" name="cw-plan" value="${p.id}" ${i===0?'checked':''}><span><b>${p.name}</b><small>${p.desc}</small><small class="cw-price">${vnd(p.day)}/ngày · ${vnd(p.month)}/tháng</small></span></label>`).join('')}</fieldset>
     <label>Số chỗ<input id="cw-seats" type="number" min="1" max="50" value="1" required></label>
@@ -59,7 +59,7 @@
     if(discount)rows.push([`Ưu đãi thuê theo năm −${Math.round(D.yearDiscount*100)}%`,-discount]);
     rows.push([`Nội thất ${v.furn.name}${furnUnit?` · ${v.seats} chỗ × ${vnd(furnUnit)}/${per}`:' · đã gồm'}`,furnCost]);
     rows.push(['Tạm tính trước VAT',pre],[`VAT giả định ${Math.round(D.vatRate*100)}%`,vat]);
-    get('cw-rows').replaceChildren(...rows.map(([k,n],i)=>{const tr=document.createElement('tr');if(i>=rows.length-2)tr.className='cw-sum';const a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=(n<0?'−':'')+vnd(Math.abs(n));tr.append(a,b);return tr}));
+    const key=JSON.stringify(rows);if(key!==get('cw-rows').dataset.key||!get('cw-rows').children.length){get('cw-rows').dataset.key=key;get('cw-rows').replaceChildren(...rows.map(([k,n],i)=>{const tr=document.createElement('tr');if(i>=rows.length-2)tr.className='cw-sum';const a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=(n<0?'−':'')+vnd(Math.abs(n));tr.append(a,b);return tr}))}
     get('cw-total').textContent=vnd(total);
     const perSeat=total/v.seats/(v.unit==='day'?v.qty:months);
     get('cw-sub').textContent=`${v.qty} ${unitLabel[v.unit]} · ${v.seats} chỗ · khoảng ${vnd(perSeat)}/chỗ/${per} gồm VAT`;

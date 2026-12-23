@@ -15,18 +15,19 @@
 
   // Test-fit: 5 nút hạng, đổi luôn cỡ bàn gợi ý và bố trí lại
   const tf=get('tf-grade');tf.className='grade-pick';
-  tf.innerHTML=`<fieldset><legend>Hạng hoàn thiện</legend><div>${GRADES.map(g=>`<label><input type="radio" name="tf-grade" value="${g.id}"><span>${g.id}</span></label>`).join('')}</div></fieldset><p class="grade-note" aria-live="polite"></p>`;
+  tf.innerHTML=`<div class="grade-art"></div><fieldset><legend>Hạng hoàn thiện</legend><div>${GRADES.map(g=>`<label><input type="radio" name="tf-grade" value="${g.id}"><span>${g.id}</span></label>`).join('')}</div></fieldset><p class="grade-note" aria-live="polite"></p>`;
   tf.addEventListener('input',e=>e.stopPropagation()); // không đánh dấu "yêu cầu đã thay đổi": đổi hạng thì bố trí lại ngay
   tf.addEventListener('change',e=>{e.stopPropagation();choose(GRADES.find(g=>g.id===e.target.value));get('tf-style').value=grade.style;if(get('brief-form').reportValidity())get('brief-form').requestSubmit()});
 
   // Budget: bảng so sánh 5 hạng
   const box=get('grade-compare');box.className='grade-compare';
-  box.innerHTML=`<h3>So sánh theo hạng hoàn thiện</h3><div class="grade-cards" role="group" aria-label="Chọn hạng hoàn thiện">${GRADES.map(g=>`<button type="button" data-grade="${g.id}"><b>${g.id}</b><span>${g.name}</span><strong></strong><small></small><em></em><p>${g.desc}</p></button>`).join('')}</div><p class="helper">Hạng ở đây là mức hoàn thiện nội thất, không phải hạng của tòa nhà. Hệ số từng hạng là giả định của công cụ. Đổi hạng ở bước này chỉ đổi chi phí, giữ nguyên layout đã test-fit.</p>`;
+  box.innerHTML=`<h3>So sánh theo hạng hoàn thiện</h3><div class="grade-cards" role="group" aria-label="Chọn hạng hoàn thiện">${GRADES.map(g=>`<button type="button" data-grade="${g.id}">${window.roomArt?.(g.id)||''}<b>${g.id}</b><span>${g.name}</span><strong></strong><small></small><em></em><p>${g.desc}</p></button>`).join('')}</div><p class="helper">Hạng ở đây là mức hoàn thiện nội thất, không phải hạng của tòa nhà. Hệ số từng hạng là giả định của công cụ. Đổi hạng ở bước này chỉ đổi chi phí, giữ nguyên layout đã test-fit.</p>`;
   box.addEventListener('click',e=>{const b=e.target.closest('[data-grade]');if(b)choose(GRADES.find(g=>g.id===b.dataset.grade))});
   sel.addEventListener('change',()=>choose(GRADES.find(g=>g.factor===Number(sel.value))));
 
   function choose(g){grade=g;sel.value=String(g.factor);get('budget-form').dispatchEvent(new Event('input',{bubbles:true}));paint()}
   function paint(){
+    if(tf.dataset.grade!==grade.id){tf.dataset.grade=grade.id;tf.querySelector('.grade-art').innerHTML=window.roomArt?.(grade.id)||''}
     tf.querySelectorAll('input').forEach(i=>i.checked=i.value===grade.id);
     tf.querySelector('.grade-note').textContent=`${grade.name}. ${grade.desc} Gợi ý ${desks[grade.style]}.`;
     const cap=window.leasingBrief?.budget;

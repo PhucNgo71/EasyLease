@@ -28,8 +28,8 @@
 
   // ---- Khung HTML ----
   const box=document.createElement('div');box.className='cw-layout';
-  box.innerHTML=`<div class="cw-layout-head"><div><span class="eyebrow">SƠ ĐỒ CHỖ NGỒI · PROTOTYPE LAYOUT #12</span><h3>Chọn vị trí trên mặt bằng</h3><p>Bấm vào bàn còn trống để chọn, bấm lần nữa để bỏ. Bấm vào khu khác trên sơ đồ để đổi hình thức thuê. Phòng riêng là cụm 2 bàn có vách ngăn, bấm để chọn cả cụm.</p></div><ul class="cw-legend"><li><i class="lg-free"></i>Còn trống</li><li><i class="lg-taken"></i>Đã có người</li><li><i class="lg-sel"></i>Bạn chọn</li></ul></div><p class="cw-swipe-hint">Vuốt ngang để xem toàn bộ sơ đồ.</p><div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Sơ đồ mặt bằng coworking"></svg></div><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p>`;
-  sec.querySelector('.cw-quote').before(box);
+  box.innerHTML=`<div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Sơ đồ mặt bằng coworking"></svg></div><ul class="cw-legend"><li><i class="lg-free"></i>Còn trống</li><li><i class="lg-taken"></i>Đã có người</li><li><i class="lg-sel"></i>Bạn chọn</li><li class="cw-swipe-hint">Vuốt ngang để xem hết sơ đồ</li></ul><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p><div class="cw-layout-head"><h3>Chọn vị trí trên mặt bằng</h3><p>Bấm vào bàn còn trống để chọn, bấm lần nữa để bỏ. Bấm vào khu khác để đổi hình thức thuê. Phòng riêng là cụm 2 bàn có vách ngăn.</p></div>`;
+  sec.prepend(box);
   const svg=get('cw-map');
   const mk=(tag,attrs={},text)=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!=null)e.textContent=text;return e};
   const R=(x,y,w,h,cls,extra={})=>mk('rect',{x:X(x),y:Y(y),width:S(w),height:S(h),class:cls,...extra});
@@ -126,16 +126,17 @@
     st.className='cw-pick-status '+(diff===0?'is-ok':'is-warn');
     st.textContent=`Đã chọn ${what}.`+(diff>0?` Bạn nhập ${want} chỗ, EasyLease sẽ xếp thêm ${diff} chỗ gần các vị trí này.`:diff<0?` Số chỗ đang nhập (${want}) ít hơn số chỗ đã chọn.`:'');
   }
+  const announce=()=>window.dispatchEvent(new CustomEvent('cw-map-change',{detail:{ids:[...sel],plan:currentPlan()}}));
   function toggle(id){
     const g=nodes.get(id);if(!g||g.classList.contains('is-taken'))return;
     const p=planOf(id);
     if(p!==currentPlan()){sel.clear();setPlan(p)}
     if(sel.has(id))sel.delete(id);else if(sel.size<50)sel.add(id);
-    pushCount();render();
+    pushCount();render();announce();
   }
   svg.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)toggle(g.dataset.id)});
   svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-id]');if(!g)return;e.preventDefault();toggle(g.dataset.id)});
-  sec.addEventListener('change',e=>{if(e.target.name==='cw-plan'){[...sel].forEach(id=>{if(planOf(id)!==e.target.value)sel.delete(id)});render()}});
+  sec.addEventListener('change',e=>{if(e.target.name==='cw-plan'){[...sel].forEach(id=>{if(planOf(id)!==e.target.value)sel.delete(id)});render();announce()}});
   seatsInput.addEventListener('input',()=>{if(!syncing)render()});
 
   window.cwSelection=()=>{
@@ -143,5 +144,7 @@
     const p=currentPlan(),ids=[...sel].sort(byNum);
     return {plan:p,ids,text:p==='private'?ids.map(labelOf).join('; '):`Bàn: ${ids.map(labelOf).join(', ')}`};
   };
+  // Cho lớp chuyển động (coworking-motion.js)
+  window.cwMap={svg,box,X,Y,S,mk,base,zones,nodes,seats,rooms,taken};
   render();
 })();

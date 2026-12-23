@@ -34,6 +34,8 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 ## Cấu trúc
 
 - `dist/`: toàn bộ ứng dụng static, có thể host trực tiếp.
+- `dist/visual.js`, `dist/visual.css`: hình đứng trước ở mọi bước (hình lớn đầu trang, kho, hạng hoàn thiện, ảnh trong proposal).
+- `dist/coworking-motion.js`, `dist/coworking-motion.css`: chuyển động của tab Coworking.
 - `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
 - `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
 - `dist/planner.js`: test-fit, budget và xuất proposal.
@@ -65,6 +67,8 @@ Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHu
 
 ## Danh sách tòa nhà hạng A
 
+- `dist/visual.js`, `dist/visual.css`: hình đứng trước ở mọi bước (hình lớn đầu trang, kho, hạng hoàn thiện, ảnh trong proposal).
+- `dist/coworking-motion.js`, `dist/coworking-motion.css`: chuyển động của tab Coworking.
 - `dist/buildings.js`: 4 tòa ban đầu, 32 tòa TP.HCM bổ sung và 10 tòa Đà Nẵng (6 tòa có nguồn CBRE). Các tòa bổ sung (`unverified`) chỉ có tên, địa chỉ, số tầng tham khảo. Trước khi chào khách cần xác nhận với tòa nhà.
 - Vị trí và hình ảnh lấy trực tiếp từ Google Maps (bản đồ nhúng và liên kết), không lưu ảnh của Google trong repo.
 - Muốn hiện ảnh chụp mặt tiền ngay trên thẻ thì cần khóa Google Maps Platform (Places Photos / Street View Static), có tính phí.
