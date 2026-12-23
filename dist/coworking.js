@@ -59,7 +59,7 @@
     if(discount)rows.push([`Ưu đãi thuê theo năm −${Math.round(D.yearDiscount*100)}%`,-discount]);
     rows.push([`Nội thất ${v.furn.name}${furnUnit?` · ${v.seats} chỗ × ${vnd(furnUnit)}/${per}`:' · đã gồm'}`,furnCost]);
     rows.push(['Tạm tính trước VAT',pre],[`VAT giả định ${Math.round(D.vatRate*100)}%`,vat]);
-    get('cw-rows').replaceChildren(...rows.map(([k,n],i)=>{const tr=document.createElement('tr');if(i>=rows.length-2)tr.className='cw-sum';const a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=(n<0?'−':'')+vnd(Math.abs(n));tr.append(a,b);return tr}));
+    const key=JSON.stringify(rows);if(key!==get('cw-rows').dataset.key||!get('cw-rows').children.length){get('cw-rows').dataset.key=key;get('cw-rows').replaceChildren(...rows.map(([k,n],i)=>{const tr=document.createElement('tr');if(i>=rows.length-2)tr.className='cw-sum';const a=document.createElement('td'),b=document.createElement('td');a.textContent=k;b.textContent=(n<0?'−':'')+vnd(Math.abs(n));tr.append(a,b);return tr}))}
     get('cw-total').textContent=vnd(total);
     const perSeat=total/v.seats/(v.unit==='day'?v.qty:months);
     get('cw-sub').textContent=`${v.qty} ${unitLabel[v.unit]} · ${v.seats} chỗ · khoảng ${vnd(perSeat)}/chỗ/${per} gồm VAT`;

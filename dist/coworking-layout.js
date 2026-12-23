@@ -126,16 +126,17 @@
     st.className='cw-pick-status '+(diff===0?'is-ok':'is-warn');
     st.textContent=`Đã chọn ${what}.`+(diff>0?` Bạn nhập ${want} chỗ, EasyLease sẽ xếp thêm ${diff} chỗ gần các vị trí này.`:diff<0?` Số chỗ đang nhập (${want}) ít hơn số chỗ đã chọn.`:'');
   }
+  const announce=()=>window.dispatchEvent(new CustomEvent('cw-map-change',{detail:{ids:[...sel],plan:currentPlan()}}));
   function toggle(id){
     const g=nodes.get(id);if(!g||g.classList.contains('is-taken'))return;
     const p=planOf(id);
     if(p!==currentPlan()){sel.clear();setPlan(p)}
     if(sel.has(id))sel.delete(id);else if(sel.size<50)sel.add(id);
-    pushCount();render();
+    pushCount();render();announce();
   }
   svg.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)toggle(g.dataset.id)});
   svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-id]');if(!g)return;e.preventDefault();toggle(g.dataset.id)});
-  sec.addEventListener('change',e=>{if(e.target.name==='cw-plan'){[...sel].forEach(id=>{if(planOf(id)!==e.target.value)sel.delete(id)});render()}});
+  sec.addEventListener('change',e=>{if(e.target.name==='cw-plan'){[...sel].forEach(id=>{if(planOf(id)!==e.target.value)sel.delete(id)});render();announce()}});
   seatsInput.addEventListener('input',()=>{if(!syncing)render()});
 
   window.cwSelection=()=>{
@@ -143,5 +144,7 @@
     const p=currentPlan(),ids=[...sel].sort(byNum);
     return {plan:p,ids,text:p==='private'?ids.map(labelOf).join('; '):`Bàn: ${ids.map(labelOf).join(', ')}`};
   };
+  // Cho lớp chuyển động (coworking-motion.js)
+  window.cwMap={svg,box,X,Y,S,mk,base,zones,nodes,seats,rooms,taken};
   render();
 })();

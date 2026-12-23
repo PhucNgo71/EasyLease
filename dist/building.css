@@ -68,3 +68,20 @@
 .scene-gl .scene-footer>span{max-width:none}
 .scene-gl .scene-footer a{pointer-events:auto;text-decoration:underline;color:inherit}
 @media(max-width:800px){.north{right:16px;top:16px}}
+
+/* Góc nhìn, chạy một ngày */
+.angle-switch{position:absolute;left:24px;top:76px;z-index:3;display:flex;flex-direction:column;gap:2px;padding:3px;background:#f8fbfdeb;border:1px solid #b9cbdd;border-radius:3px}
+.angle-switch button{padding:9px 12px;font-size:12px;text-align:left;border:0;border-radius:2px;background:transparent;color:#496b8f;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.angle-switch button:hover{background:#e3ebf5}
+.angle-switch button[aria-pressed=true]{background:var(--navy,#0b1f38);color:#fff}
+.angle-switch button:focus-visible,.scene-gl canvas#view:focus-visible{outline:2px solid var(--blue,#205cb7);outline-offset:-2px}
+.map-active .angle-switch{display:none}
+.time-switch .day-play{display:flex;align-items:center;gap:7px;border-left:1px solid #cfdae7}
+.day-play i{width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.day-play.is-playing i{width:8px;height:10px;border:solid currentColor;border-width:0 3px}
+.time-switch button{transition:background .3s,color .3s}
+.building-model{touch-action:pan-y}
+@media(max-width:800px){
+  .angle-switch{left:16px;top:auto;bottom:100px;flex-direction:row}
+  .angle-switch button,.time-switch button{padding:10px 8px;font-size:11.5px}
+}
