@@ -1,13 +1,15 @@
 .market{--ma:#205cb7;--mb:#c9702f;--mall:#1f8a6b;padding:26px 28px 28px;border-top:1px solid var(--line,#dce3ed);background:#fff}
-.flow-compact .market,#flow-info:has(#hero:not([data-sector=office])) .market{display:none}
+#hero[data-sector=report]{display:none}
+.flow-compact .market{display:none}
 .market-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.market-head h2{margin:0;font-size:20px;line-height:1.3;font-weight:600;color:#24476d}
+.market-head h1{letter-spacing:-.01em;margin:0;font-size:24px;line-height:1.3;font-weight:600;color:#24476d}
 .market-q{display:flex;border:1px solid #b9cbdd;border-radius:3px;overflow:hidden}
 .market-q button{min-height:40px;padding:0 14px;font-size:13px;color:#355879;background:#fff;border-radius:0}
 .market-q button+button{border-left:1px solid #dce3ed}
 .market-q button[aria-pressed=true]{background:#24476d;color:#fff}
 .market-q button:focus-visible{outline:2px solid var(--ma);outline-offset:-3px}
-.market-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 6px;font-size:13px;color:#40536d}
+.market-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin:18px 0 6px}
+.market-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#40536d}
 .market-legend span{display:flex;align-items:center;gap:7px}
 .market-legend i,.market-dot{width:12px;height:12px;border-radius:50%;background:var(--ma);box-sizing:border-box}
 .market .b{background:var(--mb)}.market .all{background:var(--mall)}.market .out{background:#fff;border:3px solid var(--ma)}
@@ -36,11 +38,11 @@
 .market-read{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 32px;margin:22px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.55;color:#40536d}
 .market-read b{color:#172d49;font-weight:600}
 .market-diff{margin-top:26px}
-.market-diff h3{margin:0 0 6px;font-size:17px;font-weight:600;color:#24476d}
+.market :is(.market-diff,.market-sub) h2{margin:0;font-size:17px;font-weight:600;color:#24476d}
 .market-diff article{display:grid;grid-template-columns:1.1fr 1.1fr 1.6fr;gap:8px 32px;padding:14px 0;border-top:1px solid #dce3ed;font-size:13px;line-height:1.55;color:#40536d}
 .market-diff-head span{display:inline-block;margin-bottom:6px;padding:2px 8px;font-size:12px;font-weight:500;border-radius:2px;color:#40536d;background:#edf1f6}
 .market-diff-head .conflict{color:#7a4a12;background:#fff1dc}
-.market-diff h4{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:#172d49}
+.market-diff h3{margin:0;font-size:15px;line-height:1.4;font-weight:600;color:#172d49}
 .market-diff ul{margin:0;padding:0;list-style:none}
 .market-diff p{margin:0 0 4px;font-size:13px;line-height:1.55;color:#40536d}
 .market-diff b{font-weight:600;color:#172d49}
@@ -54,7 +56,33 @@
 .market table{width:100%;min-width:860px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .market :is(th,td){padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #e3e9f0}
 .market thead th{font-weight:600;color:#40536d}
-.market-basis{margin:14px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:#40536d}
+.market-pair,.market-lib{margin-top:30px}
+.market-sub{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:10px}
+.market-diff>h2{margin-bottom:10px!important}
+.market-pick{display:flex;gap:10px}
+.market-pick label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:#40536d}
+.market-pick select{width:auto;min-width:0;min-height:40px;margin:0;padding:0 10px;font-size:14px}
+.market .market-vs{min-width:560px;font-size:14px;table-layout:fixed}
+.market-vs :is(th,td):first-child{width:19%;padding-left:0}
+.market-vs strong{font-size:16px;font-weight:600;color:#172d49}
+.market-vs tbody th{font-weight:500;color:#24476d}
+.market-vs tbody th small{display:block}
+.market-vs small{font-size:12px;font-weight:400;color:#5d7088}
+.market-chips{display:flex;flex-wrap:wrap;gap:6px}
+.market-chips button{min-height:36px;padding:0 12px;font-size:13px;color:#355879;background:#fff;border:1px solid #b9cbdd;border-radius:3px}
+.market-chips button[aria-pressed=true]{color:#fff;background:#24476d;border-color:#24476d}
+.market-chips button:focus-visible{outline:2px solid var(--ma);outline-offset:2px}
+.market-lib ul{margin:0;padding:0;list-style:none}
+.market-lib li{display:grid;grid-template-columns:170px 80px 1fr auto;gap:4px 18px;align-items:start;padding:12px 0;border-top:1px solid #dce3ed;font-size:14px;line-height:1.45;color:#40536d}
+.market-lib li.none{display:block}
+.market-lib b{font-weight:600;color:#172d49}
+.market-lib small{display:block;margin-top:2px;font-size:13px;color:#5d7088}
+.market-lib em{padding:2px 8px;font-size:12px;font-style:normal;font-weight:500;white-space:nowrap;border-radius:2px;color:#1f5f45;background:#eaf5ef}
+.market-lib em.form{color:#7a4a12;background:#fff1dc}.market-lib em.press{color:#40536d;background:#edf1f6}
+.market-strip{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 28px 28px;padding:12px 12px 12px 16px;font-size:14px;line-height:1.5;color:#40536d;background:var(--blue-light,#edf3fc)}
+.market-strip b{font-weight:600;color:#172d49}
+.market-strip button{flex:none;min-height:40px;margin:0;width:auto;background:#fff}
 @media(max-width:900px){.market-charts{grid-template-columns:1fr}.market-read,.market-diff article{grid-template-columns:1fr}}
-@media(max-width:600px){.market{padding:22px 14px}.market-head{flex-direction:column;align-items:stretch}.market-q button{flex:1;padding:0 4px}.market-row{grid-template-columns:98px 1fr;gap:12px}}
+@media(max-width:760px){.market-bar,.market-sub,.market-strip{flex-direction:column;align-items:stretch}.market-lib li{grid-template-columns:1fr auto}.market-lib li b{grid-column:1}.market-lib li>span{grid-column:2;grid-row:1;text-align:right}.market-lib li>div{grid-column:1/-1}.market-lib li em{justify-self:start}}
+@media(max-width:600px){.sector-switch{flex-wrap:wrap;row-gap:0}.market-pick select{width:100%}.market-strip{margin:0 14px 20px}.market-pick label{flex:1 1 0;min-width:0;flex-direction:column;align-items:stretch;gap:4px}.market .market-vs{min-width:0;font-size:12px}.market .market-vs :is(th,td){padding:9px 5px}.market .market-vs :is(th,td):first-child{width:22%;padding-left:0}.market-vs strong{font-size:14px}.market{padding:22px 14px}.market-head{flex-direction:column;align-items:stretch}.market-q button{flex:1;padding:0 4px}.market-row{grid-template-columns:98px 1fr;gap:12px}}
 @media(prefers-reduced-motion:reduce){.market-dot{transition:none}}
