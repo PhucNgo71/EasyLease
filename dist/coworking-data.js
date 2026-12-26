@@ -20,11 +20,10 @@ window.COWORKING={
   // price: giá tham khảo công khai, [mức, nguồn, link]. up-gen.com không cập nhật tin từ 07/2020 nên giá trên đó có thể đã cũ.
   places:[
     {id:'upgen-bach-khoa',brand:'UPGen',name:'Bách Khoa',zone:'quan-10',address:'268 Lý Thường Kiệt, Diên Hồng, TP.HCM',at:'Trong khuôn viên ĐH Bách Khoa',status:'listed',
-      plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 2–10 người'],prices:[['từ 2.000.000 ₫/tháng','up-gen.com','https://www.up-gen.com/location/vietnam/bach-khoa-hcm'],['từ 2.500.000 ₫/chỗ/tháng','Maison Office','https://maisonoffice.vn/en/serviced-office/ho-chi-minh/up-coworking-bkhcm/']],
+      plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 2–10 người'],prices:[['từ 2.000.000 ₫/tháng','up-gen.com','https://www.up-gen.com/location/vietnam/bach-khoa-hcm']],
       perks:['Ra vào 24/7','Wifi','Nước, cà phê, trà','Pantry','Nhận thư','In ấn, gửi xe: tính phí'],source:'https://www.up-gen.com/location/vietnam/bach-khoa-hcm'},
-    {id:'upgen-cong-hoa',brand:'UPGen',name:'Cộng Hòa Garden',zone:'tan-binh',address:'20 Cộng Hòa, Bảy Hiền, TP.HCM',at:'Tầng 3 · cách sân bay Tân Sơn Nhất khoảng 10 phút xe',status:'listed',
-      plans:['Phòng riêng 4–10 người','Phòng họp'],prices:[['từ 4.000.000 ₫/chỗ/tháng','Maison Office','https://maisonoffice.vn/en/serviced-office/ho-chi-minh/up-coworking-cong-hoa/']],
-      perks:['Lễ tân','Wifi','Trà, cà phê','Pantry','In, scan, photocopy'],source:'https://www.up-gen.com/location/vietnam/cong-hoa-garden'},
+    {id:'upgen-cong-hoa',brand:'UPGen',name:'Cộng Hòa Garden',zone:'tan-binh',address:'20 Cộng Hòa, Bảy Hiền, TP.HCM',at:'Tầng 3',status:'ask',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[],perks:[],source:'https://www.up-gen.com/location/vietnam/cong-hoa-garden'},
     {id:'upgen-ham-nghi',brand:'UPGen',name:'Hàm Nghi',zone:'saigon',address:'87 Hàm Nghi, Quận 1 cũ, TP.HCM',at:'Tòa nhà 8 tầng',status:'ask',
       plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 5–12 người'],prices:[],perks:['Ra vào 24/7','Wifi','Nước, cà phê, trà','Pantry','In ấn, gửi xe: tính phí'],source:'https://www.up-gen.com/location/vietnam/ham-nghi'},
     {id:'upgen-five-star',brand:'UPGen',name:'Five Star Tower',zone:'saigon',address:'28 Bis Mạc Đĩnh Chi, Sài Gòn, TP.HCM',at:'Tầng 1–16',status:'ask',warn:'Có nguồn từng ghi chi nhánh này đã ngừng.',
