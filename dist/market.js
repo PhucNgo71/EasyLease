@@ -1,18 +1,19 @@
-// Tab "Báo cáo thị trường": biểu đồ, so sánh hai hãng, điểm khác nhau, thư viện báo cáo. Dữ liệu: market-data.js.
+// Tab "Phân tích thị trường": dữ liệu EasyLease ở trên (own.js), số chung của các hãng ở dưới. Dữ liệu: market-data.js.
 (()=>{
   const M=window.MARKET,flow=document.getElementById('flow-info');if(!M||!flow)return;
-  const get=id=>document.getElementById(id),HASH='#bao-cao';
+  const get=id=>document.getElementById(id),HASH='#bao-cao',TEAM='#nhap-lieu';
   const vn=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
   const link=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   const ACCESS={open:'Đọc ngay',pdf:'Có PDF',form:'Phải đăng ký',press:'Báo dẫn lại'};
   const ALL=M.segments[0].firms.map(f=>[f.id,f.name]);
+  const END=Object.fromEntries(M.quarters.map(k=>[k,['31/3','30/6','30/9','31/12'][k[1]-1]+'/'+k.slice(3)]));
   let seg=M.segments[0],q='latest',pair=['cbre','cw'],libFirm='all';
 
-  const tab=document.createElement('button');tab.id='report-sector';tab.type='button';tab.textContent='Báo cáo thị trường';
+  const tab=document.createElement('button');tab.id='report-sector';tab.type='button';tab.textContent='Phân tích thị trường';
   document.querySelector('.sector-switch').append(tab);
   const box=document.createElement('section');box.id='market-channel';box.className='market';box.hidden=true;box.setAttribute('aria-labelledby','market-title');
-  box.innerHTML=`<div class="market-head"><h1 id="market-title">So sánh báo cáo thị trường</h1><div class="market-q" role="group" aria-label="Chọn thị trường">${M.segments.map(s=>`<button type="button" data-seg="${s.id}">${s.name}</button>`).join('')}</div></div><div id="market-body"></div>`;
-  flow.append(box);const body=get('market-body');
+  box.innerHTML=`<div class="market-head"><h1 id="market-title">Phân tích thị trường</h1><div class="market-q" role="group" aria-label="Chọn thị trường">${M.segments.map(s=>`<button type="button" data-seg="${s.id}">${s.name}</button>`).join('')}</div></div><section id="own-view" class="own" hidden></section><section id="market-body" aria-label="Thị trường chung"></section><p class="own-entry"><button type="button" class="text-button" id="own-toggle">Nhập dữ liệu EasyLease (cho team)</button></p>`;
+  flow.append(box);const body=get('market-body'),own=window.OwnView(get('own-view'),{getSeg:()=>seg,team:()=>location.hash===TEAM});
 
   const latest=(f,keys)=>[...M.quarters].reverse().find(k=>f.data[k]&&keys.some(x=>f.data[k][x]!=null));
   const axis=(c,fn)=>Array.from({length:c.max/c.step+1},(_,i)=>fn(i*c.step,i*c.step/c.max*100)).join('');
@@ -22,16 +23,15 @@
   function build(){
     const quarters=M.quarters.filter(k=>seg.firms.some(f=>f.data[k]));if(!quarters.includes(q))q='latest';
     const legend=new Map(seg.charts.flatMap(c=>Object.values(c.keys)));
-    body.innerHTML=`<div class="market-bar">${legend.size>1?`<div class="market-legend">${[...legend].map(([k,t])=>`<span><i class="${k}"></i>${t}</span>`).join('')}</div>`:'<div></div>'}<div class="market-q" role="group" aria-label="Chọn quý">${[['latest','Mới nhất'],...quarters.map(k=>[k,k])].map(([v,t])=>`<button type="button" data-q="${v}">${t}</button>`).join('')}</div></div>
+    body.innerHTML=`<div class="market-sub"><h2>Thị trường chung theo báo cáo các hãng</h2></div><div class="market-bar">${legend.size>1?`<div class="market-legend">${[...legend].map(([k,t])=>`<span><i class="${k}"></i>${t}</span>`).join('')}</div>`:'<div></div>'}<div class="market-q" role="group" aria-label="Chọn quý">${[['latest','Số gần nhất'],...quarters.map(k=>[k,k])].map(([v,t])=>`<button type="button" data-q="${v}">${t}</button>`).join('')}</div></div>
     <div class="market-charts">${seg.charts.map(chart).join('')}</div>
-    <ul class="market-read">${seg.read.map(t=>`<li>${t}</li>`).join('')}</ul>
-    <section class="market-pair" aria-labelledby="market-pair-title"><div class="market-sub"><h2 id="market-pair-title">Đặt hai hãng cạnh nhau</h2><div class="market-pick">${[0,1].map(i=>`<label><span>Hãng ${i+1}</span><select data-pair="${i}">${seg.firms.map(f=>`<option value="${f.id}" ${pair[i]===f.id?'selected':''}>${f.name}</option>`).join('')}</select></label>`).join('')}</div></div><div id="market-pair-out" aria-live="polite"></div></section>
-    <section class="market-diff" aria-labelledby="market-diff-title"><h2 id="market-diff-title">Điểm khác nhau giữa các hãng</h2>${seg.diffs.map(d=>`<article><div class="market-diff-head"><span class="${d.kind}">${d.kind==='conflict'?'Trái nhau':'Khác cách tính'}</span><h3>${d.title}</h3></div><ul>${d.says.map(([f,t])=>`<li><b>${f}</b> ${t}</li>`).join('')}</ul><div><p>${d.why}</p><p><b>Nên làm:</b> ${d.use}</p></div></article>`).join('')}</section>
+    <div class="market-news"><h3>Thay đổi trong ${M.quarters.at(-1)}</h3><ul class="market-read">${seg.news.map(t=>`<li>${t}</li>`).join('')}</ul><p><b>Không đổi:</b> ${seg.same}</p></div>
     ${seg.extra?`<p class="market-dn"><b>${seg.extra.title}</b>${seg.extra.items.map(([v,t])=>`<span><strong>${v}</strong> ${t}</span>`).join('')}<small>Nguồn: ${seg.extra.sources.map(([t,u])=>link(u,t)).join('; ')}</small></p>`:''}
-    <section class="market-lib" aria-labelledby="market-lib-title"><div class="market-sub"><h2 id="market-lib-title">Báo cáo gốc</h2><div class="market-chips" role="group" aria-label="Lọc theo hãng">${[['all','Tất cả'],...ALL].map(([v,t])=>`<button type="button" data-lib="${v}">${t}</button>`).join('')}</div></div><ul id="market-lib-list"></ul></section>
-    <details><summary>Bảng số liệu và cách tính</summary><div class="market-table" tabindex="0" role="region" aria-label="Bảng số liệu thị trường">${table()}</div><p class="helper">Mỗi hãng chọn tòa nhà và tính giá khác nhau, nên không lấy trung bình giữa các hãng. VND đổi theo ${M.fx.toLocaleString('vi-VN')} ₫/USD. Tỷ lệ trống = 100% trừ công suất nếu hãng chỉ công bố công suất. ${seg.notes} Xem ngày ${M.checked}. Đây là số bình quân, không phải giá chào của từng nơi.</p></details>`;
+    <details class="market-diff"><summary>Vì sao số của các hãng khác nhau</summary>${seg.diffs.map(d=>`<article><div class="market-diff-head"><span class="${d.kind}">${d.kind==='conflict'?'Trái nhau':'Khác cách tính'}</span><h3>${d.title}</h3></div><ul>${d.says.map(([f,t])=>`<li><b>${f}</b> ${t}</li>`).join('')}</ul><div><p>${d.why}</p><p><b>Nên làm:</b> ${d.use}</p></div></article>`).join('')}</details>
+    <details class="market-pair"><summary>Đặt hai hãng cạnh nhau</summary><div class="market-pick">${[0,1].map(i=>`<label><span>Hãng ${i+1}</span><select data-pair="${i}">${seg.firms.map(f=>`<option value="${f.id}" ${pair[i]===f.id?'selected':''}>${f.name}</option>`).join('')}</select></label>`).join('')}</div><div id="market-pair-out" aria-live="polite"></div></details>
+    <details class="market-lib"><summary>Báo cáo gốc, bảng số liệu và cách tính</summary><div class="market-chips" role="group" aria-label="Lọc theo hãng">${[['all','Tất cả'],...ALL].map(([v,t])=>`<button type="button" data-lib="${v}">${t}</button>`).join('')}</div><ul id="market-lib-list"></ul><div class="market-table" tabindex="0" role="region" aria-label="Bảng số liệu thị trường">${table()}</div><p class="helper">Mỗi hãng chọn tòa nhà và tính giá khác nhau, nên không lấy trung bình giữa các hãng. VND đổi theo ${M.fx.toLocaleString('vi-VN')} ₫/USD. Tỷ lệ trống = 100% trừ công suất nếu hãng chỉ công bố công suất. ${seg.notes} Xem ngày ${M.checked}. Đây là số bình quân, không phải giá chào của từng nơi.</p></details>`;
     box.querySelectorAll('[data-seg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.seg===seg.id)));
-    draw();drawPair();drawLib();
+    draw();drawPair();drawLib();own.render();
   }
   function draw(){
     body.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q)));
@@ -40,7 +40,7 @@
       keys.forEach(x=>{const dot=row.querySelector(`[data-k=${x}]`),v=d[x];dot.hidden=v==null;if(v==null)return;any=true;
         const t=vn(v)+(c.unit==='%'?'%':''),tip=`${f.name}, ${k}, ${c.keys[x][1]}: ${vn(v)}${c.unit}`;
         dot.style.left=v/c.max*100+'%';dot.querySelector('em').textContent=t;dot.dataset.tip=tip;dot.setAttribute('aria-label',tip);dot.classList.toggle('flip',v/c.max>.5)});
-      row.querySelector('small').innerHTML=any?`${k}<br>${f.tag[c.id]}`:'';row.querySelector('p').hidden=any;
+      row.querySelector('small').innerHTML=any?`đến ${END[k]}<br>${f.tag[c.id]}`:'';row.querySelector('p').hidden=any;
     }));
   }
   // So từng chỉ số ở quý gần nhất mà CẢ HAI hãng cùng có; nếu không có quý chung thì chỉ đặt cạnh nhau, không trừ
@@ -72,7 +72,7 @@
   function show(on){
     active=on;box.hidden=!on;tab.classList.toggle('sector-active',on);
     if(on){get('warehouse-intake').hidden=true;get('warehouse-sector').classList.remove('sector-active');hero.dataset.sector='report'}
-    const want=on?HASH:'';if(location.hash!==want&&(on||location.hash===HASH))history.replaceState(null,'',location.pathname+location.search+want);
+    const here=[HASH,TEAM].includes(location.hash),want=on?(here?location.hash:HASH):'';if(location.hash!==want&&(on||here))history.replaceState(null,'',location.pathname+location.search+want);
   }
   tab.onclick=()=>{get('warehouse-sector').click();show(true)};
   ['office-sector','warehouse-sector','coworking-sector'].forEach(id=>get(id)?.addEventListener('click',()=>{if(active)show(false)}));
@@ -81,9 +81,11 @@
   window.showMarket=id=>{if(id)seg=M.segments.find(s=>s.id===id)||seg;build();tab.click();flow.scrollIntoView({behavior:'smooth',block:'start'})};
 
   // Lối vào ngắn từ tab Văn phòng và Kho
-  const strip=(id,text)=>{const p=document.createElement('p');p.className='market-strip';p.innerHTML=`<span>${text}</span><button type="button" class="outline">So sánh báo cáo các hãng</button>`;p.querySelector('button').onclick=()=>window.showMarket(id);return p};
+  const strip=(id,text)=>{const p=document.createElement('p');p.className='market-strip';p.innerHTML=`<span>${text}</span><button type="button" class="outline">Xem phân tích thị trường</button>`;p.querySelector('button').onclick=()=>window.showMarket(id);return p};
   document.querySelector('#flow-info>.intake-grid').append(strip('office','<b>Hạng A ở TP.HCM:</b> giá khoảng 48–53 USD/m²/tháng, còn trống khoảng 10–18% tùy hãng.'));
   get('warehouse-intake').append(strip('warehouse','<b>Kho xây sẵn phía Nam:</b> giá khoảng 4,7–5,1 USD/m²/tháng, còn trống 6–20% tùy hãng.'));
   build();
-  const open=()=>{if(location.hash===HASH&&!active)tab.click()};window.addEventListener('hashchange',open);open();
+  const team=on=>{own.edit(on);get('own-toggle').textContent=on?'Đóng phần nhập dữ liệu':'Nhập dữ liệu EasyLease (cho team)'};
+  get('own-toggle').onclick=()=>{const on=location.hash!==TEAM;history.replaceState(null,'',location.pathname+location.search+(on?TEAM:HASH));team(on);if(on)get('own-view').scrollIntoView({behavior:'smooth',block:'start'})};
+  const open=()=>{if(![HASH,TEAM].includes(location.hash))return;team(location.hash===TEAM);if(!active)tab.click()};window.addEventListener('hashchange',open);open();
 })();

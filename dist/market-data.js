@@ -1,9 +1,9 @@
-// Kênh Báo cáo thị trường: số liệu theo quý của CBRE, JLL, Savills, Cushman & Wakefield. Xem ngày 26/12/2026.
+// Trang Phân tích thị trường, phần số chung: số liệu theo quý của CBRE, JLL, Savills, Cushman & Wakefield. Xem ngày 26/12/2026.
 // Mỗi hãng tính giá và chọn tòa nhà khác nhau: KHÔNG lấy trung bình giữa các hãng.
 // Văn phòng: a/b/all = giá hạng A / hạng B / mọi hạng (USD/m²/tháng); out = hạng A ngoài trung tâm; va/vb/vall = tỷ lệ trống (%).
 // Kho: r = giá, v = tỷ lệ trống. Tỷ lệ trống = 100 − công suất nếu hãng chỉ công bố công suất.
 // VND đổi sang USD theo fx (tỷ giá Cushman ghi trong báo cáo Q3/2026). calc = số suy ra từ mức thay đổi hãng công bố.
-// Thêm quý mới: thêm vào `quarters`, thêm một dòng `data` cho từng hãng, thêm báo cáo vào `reports`, rồi xem lại `read` và `diffs`.
+// Thêm quý mới: thêm vào `quarters`, thêm một dòng `data` cho từng hãng, thêm báo cáo vào `reports`, rồi xem lại `news`, `same` và `diffs`.
 window.MARKET=(()=>{
 const U={
   cbre3:'https://www.cbrevietnam.com/insights/figures/ho-chi-minh-city-figures-q3-2026',
@@ -45,7 +45,8 @@ return {checked:'26/12/2026',fx:26250,quarters:['Q1/2026','Q2/2026','Q3/2026'],
         'Q1/2026':{all:34.3,vall:12,note:'Khoảng 900.000 ₫/m²; công suất 88%',url:U.p1},
         'Q2/2026':{all:33.1,vall:12,note:'870.000 ₫/m²; công suất 88%',url:U.p2},
         'Q3/2026':{all:33.1,vall:10,note:'870.000 ₫/m²; công suất gần 90%',url:U.p3}}}],
-    read:['<b>Giá hạng A khoảng 48–53 USD/m²</b> tùy hãng. CBRE ghi tăng 1,3% trong Q3, Cushman ghi giảm 1,5%, nên chưa có xu hướng chung.','<b>Hạng A còn trống khoảng 10–18%</b>, hạng B khoảng 8–13%. Tòa nào trống nhiều thì có thêm cơ sở để xin miễn tiền thuê lúc fit-out.','<b>Ra khỏi trung tâm rẻ gần một nửa:</b> JLL ghi 26,0 so với 50,3 USD/m² cho hạng A.'],
+    news:['<b>Giá hạng A:</b> CBRE ghi tăng 1,3%, Cushman ghi giảm 1,5%.','<b>Công suất:</b> Cushman ghi hạng A tăng 0,3 điểm, hạng B tăng 0,5 điểm.','<b>Nhu cầu:</b> Savills ghi diện tích thuê giảm, Cushman ghi thuê thêm ròng 7.597 m².'],
+    same:'Không có tòa mới. Savills vẫn ghi giá trung bình 870.000 ₫/m².',
     // kind: 'conflict' = trái nhau, báo cáo không giải thích; 'method' = khác cách tính
     diffs:[
       {kind:'conflict',title:'Giá hạng A đang tăng hay giảm?',says:[['CBRE','tăng 1,3% trong Q3'],['Cushman','giảm 1,5% trong Q3']],why:'Các báo cáo không giải thích. Nhiều khả năng do mỗi hãng theo dõi một nhóm tòa nhà khác nhau.',use:'Đừng dựa vào xu hướng chung. Xin lịch sử giá chào của đúng tòa đang xem.'},
@@ -72,7 +73,8 @@ return {checked:'26/12/2026',fx:26250,quarters:['Q1/2026','Q2/2026','Q3/2026'],
         'Q2/2026':{r:4.6,v:8.4,note:'Công suất 91,6% theo bản Q2; bản Q3 ngầm điều chỉnh thành 93,1%',url:U.cwW2},
         'Q3/2026':{r:4.7,v:6.3,note:'124.200 ₫/m². Công suất TP.HCM 99,1%, Đồng Nai 91,5%, Tây Ninh 84,9%',url:U.cwW3}}},
       {id:'savills',name:'Savills',tag:{rent:'',vac:''},basis:'Chưa thấy số kho phía Nam được công khai',scope:'Báo cáo riêng cho khu công nghiệp: Industrial Insider',data:{}}],
-    read:['<b>Giá kho khoảng 4,7–5,1 USD/m²</b> trong Q3. Các hãng khá gần nhau và giá gần như đi ngang so với Q2.','<b>TP.HCM gần kín kho:</b> Cushman ghi 99,1% đã có khách. Tây Ninh còn trống nhiều nhất, khoảng 15%.','<b>Sắp có kho mới:</b> JLL chờ khoảng 136.000 m² trong Q4/2026, chủ yếu ở Đồng Nai và Bình Dương cũ.'],
+    news:['<b>Kho trống ít hơn:</b> JLL ghi giảm 1,3 điểm, Cushman ghi giảm 0,6 điểm.','<b>TP.HCM gần kín:</b> Cushman ghi 99,1% đã có khách. Tây Ninh còn trống khoảng 15%.','<b>Sắp có thêm:</b> JLL chờ khoảng 136.000 m² trong Q4, chủ yếu ở Đồng Nai và Bình Dương cũ.'],
+    same:'Giá gần như đi ngang. CBRE vẫn ghi công suất 80%.',
     diffs:[
       {kind:'method',title:'Kho còn trống 6%, 13% hay 20%?',says:[['Cushman','6,3%'],['JLL','13,0%'],['CBRE','20%']],why:'Cùng Q3 nhưng khác nhóm kho. Cushman tính 6,7 triệu m², JLL chỉ tính 2,5 triệu m² kho hiện đại, CBRE không ghi phạm vi.',use:'Tìm kho hiện đại thì xem JLL trước. Cần kho ở TP.HCM thì xem số riêng từng tỉnh của Cushman.'},
       {kind:'conflict',title:'Tỷ lệ trống giảm hay đứng yên?',says:[['JLL','giảm 1,3 điểm trong Q3'],['Cushman','giảm 0,6 điểm trong Q3'],['CBRE','20% ở cả Q2 và Q3']],why:'CBRE chỉ nêu số tròn và không giải thích, nên thay đổi nhỏ có thể không hiện ra.',use:'Hỏi trực tiếp khu công nghiệp số m² còn trống theo khu vực cần thuê.'},

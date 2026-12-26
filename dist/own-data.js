@@ -1,0 +1,55 @@
+// Dữ liệu riêng của EasyLease. Cách đọc CSV, tính toán và nhập liệu cho trang Phân tích thị trường.
+// Nguồn hiện cho MỌI khách: OWN_DATA bên dưới, hoặc Google Sheet công bố dạng CSV (EASYLEASE_CONFIG.marketSheet trong config.js).
+// Dòng nhập trên trang chỉ lưu ở trình duyệt đang dùng. Trang web là công khai: KHÔNG ghi tên khách thuê.
+window.OWN_DATA=[];
+window.OwnData=(()=>{
+  const KEY='easylease-own-market';
+  const COLS=[['segment','loai'],['building','toa_nha'],['grade','hang'],['area','khu_vuc'],['size','dien_tich_m2'],['ask','gia_chao_usd'],['deal','gia_chot_usd'],['fee','phi_dich_vu_usd'],['free','thang_mien_phi'],['term','thoi_han_thang'],['status','trang_thai'],['date','ngay_xac_nhan'],['note','ghi_chu']];
+  const NUM=['size','ask','deal','fee','free','term'],today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const plain=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
+  // Trả về {row} nếu hợp lệ, {error} nếu không: không đoán giá trị thiếu
+  function clean(r){
+    const o={};for(const [k] of COLS)o[k]=String(r[k]??'').trim();
+    o.segment=/kho|warehouse/.test(plain(o.segment))?'warehouse':'office';
+    o.grade=o.segment==='office'?o.grade.toUpperCase().replace(/^HẠNG\s*/,'').charAt(0):'';
+    o.area=/da nang|danang/.test(plain(o.area))?'danang':/ngoai|out/.test(plain(o.area))?'out':'center';
+    o.status=/chot|deal/.test(plain(o.status))?'deal':'open';
+    const m=o.date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)o.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    for(const k of NUM){if(o[k]===''){o[k]=null;continue}const n=Number(o[k].replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(n)||n<0)return {error:`"${o[k]}" không phải số hợp lệ`};o[k]=n}
+    if(!o.building)return {error:'thiếu tên tòa nhà'};
+    if(o.segment==='office'&&!'ABC'.includes(o.grade||'?'))return {error:'hạng phải là A, B hoặc C'};
+    if(!o.ask&&!o.deal)return {error:'cần giá chào hoặc giá chốt'};
+    if(o.status==='deal'&&!o.deal)return {error:'đã chốt thì cần giá chốt'};
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||isNaN(Date.parse(o.date)))return {error:'thiếu ngày xác nhận'};
+    if(o.date>today())return {error:'ngày xác nhận nằm trong tương lai'};
+    if(o.free!=null&&o.term&&o.free>=o.term)return {error:'số tháng miễn phí phải ít hơn thời hạn thuê'};
+    return {row:o};
+  }
+  function parse(text){
+    const rows=[];let cell='',row=[],quoted=false;const t=text.replace(/^\uFEFF/,''),sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+    for(let i=0;i<t.length;i++){const c=t[i];if(quoted){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=c}else if(c==='"')quoted=true;else if(c===sep){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+    if(cell||row.length){row.push(cell);rows.push(row)}
+    const head=(rows.shift()||[]).map(plain),map=COLS.map(([k,h])=>[k,head.findIndex(x=>x===h||x===k)]);
+    if(map.find(([k])=>k==='building')[1]<0)return {rows:[],errors:['Không thấy cột toa_nha. Hãy dùng đúng file mẫu.']};
+    const good=[],errors=[];
+    rows.forEach((r,i)=>{if(!r.some(x=>x.trim()))return;const v=clean(Object.fromEntries(map.map(([k,j])=>[k,j<0?'':r[j]])));v.row?good.push(v.row):errors.push(`Dòng ${i+2}: ${v.error}`)});
+    return {rows:good,errors};
+  }
+  const LABEL={segment:{office:'văn phòng',warehouse:'kho'},area:{center:'trung tâm',out:'ngoài trung tâm',danang:'Đà Nẵng'},status:{open:'đang trống',deal:'đã chốt'}};
+  const csv=rows=>'\uFEFF'+[COLS.map(c=>c[1]),...rows.map(r=>COLS.map(([k])=>LABEL[k]?.[r[k]]??r[k]??''))].map(l=>l.map(v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\r\n');
+  const local=()=>{try{return (JSON.parse(localStorage.getItem(KEY))||[]).map(r=>clean(r).row).filter(Boolean)}catch{return []}};
+  const save=rows=>{try{localStorage.setItem(KEY,JSON.stringify(rows));return true}catch{return false}};
+  const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+  const days=d=>Math.round((Date.parse(today())-Date.parse(d))/864e5);
+  // Giá để so với báo cáo: giá chốt (nếu có) hoặc giá chào, cộng phí dịch vụ. Giá thực trả: trừ thêm tháng miễn phí.
+  const allIn=(r,k)=>r[k]==null?null:r[k]+(r.fee||0);
+  const effective=r=>{const p=r.deal??r.ask;return r.term?p*(r.term-(r.free||0))/r.term+(r.fee||0):null};
+  // Chỉ để xem thử giao diện: tên và số bịa, không bao giờ được lưu
+  const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  const demo=()=>[['Tòa ví dụ 1','A','center',320,46,42,7,3,36,'deal',9],['Tòa ví dụ 2','A','center',850,44,null,8,2,36,'open',4],['Tòa ví dụ 3','B','center',210,27,24.5,5,2,36,'deal',21],['Tòa ví dụ 4','A','out',540,24,21,5,4,60,'deal',33],['Tòa ví dụ 5','B','center',160,25,null,5,1,24,'open',46]].map(([building,grade,area,size,ask,deal,fee,free,term,status,n])=>({segment:'office',building,grade,area,size,ask,deal,fee,free,term,status,date:ago(n),note:''}));
+  async function shared(){
+    const rows=window.OWN_DATA.map(r=>clean(r).row).filter(Boolean),url=window.EASYLEASE_CONFIG?.marketSheet;if(!url)return {rows,errors:[]};
+    try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw 0;const p=parse(await r.text());return {rows:[...rows,...p.rows],errors:p.errors}}catch{return {rows,errors:['Không đọc được Google Sheet. Kiểm tra link công bố dạng CSV.']}}
+  }
+  return {COLS,clean,parse,csv,local,save,median,days,allIn,effective,demo,shared,today};
+})();

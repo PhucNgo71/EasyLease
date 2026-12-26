@@ -5,5 +5,7 @@
 window.EASYLEASE_CONFIG={
   leadEndpoint:'',
   contactEmail:'',   // email EasyLease hiển thị cho khách khi chưa có leadEndpoint, ví dụ 'hello@easylease.vn'
-  contactPhone:''    // số điện thoại / Zalo, ví dụ '0901 234 567'
+  contactPhone:'',   // số điện thoại / Zalo, ví dụ '0901 234 567'
+  // Dữ liệu thị trường của EasyLease: link Google Sheet công bố dạng CSV (Tệp > Chia sẻ > Công bố lên web > CSV). Ai cũng đọc được, không ghi tên khách thuê.
+  marketSheet:''
 };
