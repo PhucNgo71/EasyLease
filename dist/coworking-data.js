@@ -14,5 +14,27 @@ window.COWORKING={
     {id:'medium',name:'Medium',day:40000,month:600000,items:['Bàn nâng hạ điện 1 motor','Ghế công thái học tầm trung','Màn hình 24"','Tủ hồ sơ di động']},
     {id:'advanced',name:'Nâng cao',day:90000,month:1400000,items:['Bàn nâng hạ điện 2 motor','Ghế công thái học cao cấp','Màn hình 27" + tay arm','Đèn bàn, kê chân, tủ khóa']}
   ],
-  zones:[['all','Tất cả khu vực'],['thu-thiem','Thủ Thiêm'],['saigon','Trung tâm Sài Gòn']]
+  zones:[['all','Tất cả khu vực'],['saigon','Trung tâm · Quận 1 cũ'],['quan-10','Quận 10 cũ'],['tan-binh','Tân Bình cũ'],['quan-7','Phú Mỹ Hưng · Quận 7 cũ'],['thu-thiem','Thủ Thiêm']],
+  // Địa điểm THẬT, tổng hợp từ nguồn công khai ngày 23/12/2026. Không phải chào thuê của đơn vị vận hành.
+  // status: 'listed' = còn thấy rao cho thuê khi kiểm tra; 'ask' = chỉ thấy ở nguồn cũ hoặc các nguồn trái nhau, phải hỏi lại.
+  // price: giá tham khảo công khai, [mức, nguồn, link]. up-gen.com không cập nhật tin từ 07/2020 nên giá trên đó có thể đã cũ.
+  places:[
+    {id:'upgen-bach-khoa',brand:'UPGen',name:'Bách Khoa',zone:'quan-10',address:'268 Lý Thường Kiệt, Diên Hồng, TP.HCM',at:'Trong khuôn viên ĐH Bách Khoa',status:'listed',
+      plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 2–10 người'],prices:[['từ 2.000.000 ₫/tháng','up-gen.com','https://www.up-gen.com/location/vietnam/bach-khoa-hcm']],
+      perks:['Ra vào 24/7','Wifi','Nước, cà phê, trà','Pantry','Nhận thư','In ấn, gửi xe: tính phí'],source:'https://www.up-gen.com/location/vietnam/bach-khoa-hcm'},
+    {id:'upgen-cong-hoa',brand:'UPGen',name:'Cộng Hòa Garden',zone:'tan-binh',address:'20 Cộng Hòa, Bảy Hiền, TP.HCM',at:'Tầng 3',status:'ask',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[],perks:[],source:'https://www.up-gen.com/location/vietnam/cong-hoa-garden'},
+    {id:'upgen-ham-nghi',brand:'UPGen',name:'Hàm Nghi',zone:'saigon',address:'87 Hàm Nghi, Quận 1 cũ, TP.HCM',at:'Tòa nhà 8 tầng',status:'ask',
+      plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 5–12 người'],prices:[],perks:['Ra vào 24/7','Wifi','Nước, cà phê, trà','Pantry','In ấn, gửi xe: tính phí'],source:'https://www.up-gen.com/location/vietnam/ham-nghi'},
+    {id:'upgen-five-star',brand:'UPGen',name:'Five Star Tower',zone:'saigon',address:'28 Bis Mạc Đĩnh Chi, Sài Gòn, TP.HCM',at:'Tầng 1–16',status:'ask',warn:'Có nguồn từng ghi chi nhánh này đã ngừng.',
+      plans:['Hot desk','Bàn cố định','Phòng riêng','Phòng họp 5–12 người'],prices:[['khoảng 5–7 triệu ₫/người/tháng','Office Saigon','https://www.officesaigon.vn/coworking-space-hcm.html']],perks:['Ra vào 24/7','Wifi','Nước, cà phê, trà','Pantry','In ấn, gửi xe: tính phí'],source:'https://www.up-gen.com/location/vietnam/five-star-tower'},
+    {id:'upgen-viettel',brand:'UPGen',name:'Viettel Complex',zone:'quan-10',address:'285 Cách Mạng Tháng Tám, Hòa Hưng, TP.HCM',at:'Tầng 3, 20–22 và 27',status:'ask',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[['khoảng 5–7 triệu ₫/người/tháng','Office Saigon','https://www.officesaigon.vn/coworking-space-hcm.html']],perks:[],source:'https://www.up-gen.com/location/vietnam/viettel-complex'},
+    {id:'upgen-president',brand:'UPGen',name:'President Place',zone:'saigon',address:'93 Nguyễn Du, Sài Gòn, TP.HCM',at:'Tầng 9',status:'ask',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[['310 USD/người/tháng · cọc 3 tháng','Office Saigon','https://www.officesaigon.vn/cho-thue-van-phong-tron-goi-upgen-president-place-quan-1.html']],perks:['Lễ tân','Wifi','Pantry','Bàn ghế'],source:'https://www.up-gen.com/location/vietnam/president-place'},
+    {id:'upgen-riverbank',brand:'UPGen',name:'Le Méridien · Riverbank',zone:'saigon',address:'3C Tôn Đức Thắng, Sài Gòn, TP.HCM',at:'Nhìn ra sông Sài Gòn',status:'ask',warn:'Có nguồn từng ghi chi nhánh này đã ngừng.',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[['khoảng 5–7 triệu ₫/người/tháng','Office Saigon','https://www.officesaigon.vn/coworking-space-hcm.html']],perks:[],source:'https://www.up-gen.com/location/vietnam/le-meridien'},
+    {id:'upgen-paragon',brand:'UPGen',name:'Saigon Paragon',zone:'quan-7',address:'3 Nguyễn Lương Bằng, Quận 7 cũ, TP.HCM',at:'Tầng 5 · Phú Mỹ Hưng',status:'ask',
+      plans:['Văn phòng trọn gói theo nhóm'],prices:[],perks:[],source:'https://www.up-gen.com/location/vietnam/paragon'}
+  ]
 };
