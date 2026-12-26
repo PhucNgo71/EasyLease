@@ -35,6 +35,9 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 
 - `dist/`: toàn bộ ứng dụng static, có thể host trực tiếp.
 - `dist/visual.js`, `dist/visual.css`: hình đứng trước ở mọi bước (hình lớn đầu trang, kho, hạng hoàn thiện, ảnh trong proposal).
+- `dist/market-data.js`, `dist/market.js`: trang Phân tích thị trường (`#bao-cao`), phần số chung của CBRE, JLL, Savills, Cushman & Wakefield. Cách thêm quý mới ghi ở đầu `market-data.js`.
+- `dist/own-data.js`, `dist/own.js`: dữ liệu riêng của EasyLease trên cùng trang. Team mở `#nhap-lieu` để nhập; muốn mọi khách thấy thì đặt `marketSheet` trong `config.js`.
+- `dist/coworking-places.js`: địa điểm coworking thật (UPGen), dữ liệu và nguồn ở `COWORKING.places` trong `coworking-data.js`.
 - `dist/coworking-motion.js`, `dist/coworking-motion.css`: chuyển động của tab Coworking.
 - `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
 - `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
