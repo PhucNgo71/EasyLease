@@ -37,7 +37,7 @@
 .leed-filter[aria-pressed=true]{background:#123f6b!important;border-color:#123f6b!important;color:#fff!important}
 .leed-filter:focus-visible,.leed button:focus-visible{outline:2px solid var(--blue,#205cb7);outline-offset:2px}
 .leed-filter small{opacity:.75;font-size:11px}
-@media(max-width:800px){
+@media(max-width:880px){
   .market-head .market-q{flex-wrap:nowrap}
   .leed-top{flex-direction:column;align-items:stretch}
   .leed-row{grid-template-columns:1fr;gap:6px}
@@ -46,3 +46,4 @@
   .leed-scale b{font-size:12px}.leed-scale small{font-size:11px}.leed-scale b:nth-of-type(-n+2) small{display:none}
   .leed-read{grid-template-columns:1fr}
 }
+@media(min-width:881px) and (max-width:1180px){.leed-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:8px 22px}.leed-scale b,.leed-scale small{font-size:11px}}

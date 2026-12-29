@@ -8,7 +8,7 @@
   const scale=L.levels.slice().reverse().map(([n,a])=>[n,a]);
   const bands=scale.map(([n,a],i)=>{const end=scale[i+1]?.[1]??MAX;return `<i class="lv-${n.toLowerCase()}" style="left:${pos(a)}%;width:${pos(end)-pos(a)}%"></i>`}).join('');
   view.innerHTML=`<div class="leed-top"><h2>${L.list.length} tòa văn phòng LEED ở TP.HCM</h2><div class="market-chips" role="group" aria-label="Lọc theo cấp LEED">${[['all','Tất cả',L.list.length],...L.levels.map(([n])=>[n,n,count(n)])].map(([v,t,c])=>`<button type="button" data-level="${v}">${t} <small>${c}</small></button>`).join('')}<button type="button" data-mine>Xem được 3D <small>${L.list.filter(r=>r.id).length}</small></button></div></div>
-  <div class="leed-row leed-scale" aria-hidden="true"><span></span><div class="leed-plot">${bands}${scale.map(([n,a])=>`<b style="left:${pos(a)}%">${n}<small>từ ${a} điểm</small></b>`).join('')}</div><span></span></div>
+  <div class="leed-row leed-scale" aria-hidden="true"><span></span><div class="leed-plot">${bands}${scale.map(([n,a])=>`<b style="left:${pos(a)}%">${n}<small>${a}+ điểm</small></b>`).join('')}</div><span></span></div>
   <ul class="leed-list"></ul>
   <details><summary>Đọc chứng nhận LEED khi đi thuê</summary><div class="leed-read">
     <p><b>Xem loại chứng nhận.</b> BD+C chấm lúc thiết kế và xây dựng. O+M chấm khi tòa nhà đang vận hành, nên sát với thực tế sử dụng hơn.</p>
