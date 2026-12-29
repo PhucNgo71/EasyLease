@@ -1,0 +1,48 @@
+/* Trang tòa nhà LEED + nhãn LEED trên thẻ tòa nhà */
+.leed{display:none}
+.is-leed .leed{display:block}
+.is-leed :is(#market-body,#own-view,.own-entry){display:none}
+.leed{--l4:#123f6b;--l3:#2f6fb5;--l2:#7ea6d2;--l1:#b9cde4;margin-top:20px}
+.leed-top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.leed-top h2{margin:0;font-size:17px;line-height:1.4;font-weight:600;color:#24476d}
+.leed .market-chips small{opacity:.75;font-size:12px}
+.leed-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr);gap:8px 32px;align-items:center}
+.leed-list{margin:0;padding:0;list-style:none}
+.leed-list li{padding:14px 0;border-top:1px solid #dce3ed}
+.leed-list li.none{display:block;font-size:14px;color:#40536d}
+.leed-name b{display:block;font-size:15px;line-height:1.35;font-weight:600;color:#172d49}
+.leed-name small,.leed-info small{display:block;font-size:13px;line-height:1.5;color:#5d7088}
+.leed-plot{position:relative;height:44px;margin:0 12px}
+.leed-plot>i{position:absolute;bottom:6px;height:8px;opacity:.28;box-shadow:inset -2px 0 0 #fff}
+.leed .lv-platinum{background:var(--l4)}.leed .lv-gold{background:var(--l3)}.leed .lv-silver{background:var(--l2)}.leed .lv-certified{background:var(--l1)}
+.leed-plot>i.lv-certified,.leed-plot>i.lv-silver{opacity:.55}
+.leed-plot em{position:absolute;bottom:2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.leed-plot em:is(.lv-silver,.lv-certified){background:#5b86b8}
+.leed-plot em span{position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);font-size:14px;font-style:normal;font-weight:600;color:#172d49}
+.leed-plot p{position:absolute;left:0;top:2px;margin:0;font-size:12px;color:#5d7088}
+.leed-scale .leed-plot{height:58px}
+.leed-scale b{position:absolute;top:0;font-size:13px;line-height:1.35;font-weight:600;color:#172d49;white-space:nowrap}
+.leed-scale small{display:block;font-size:12px;font-weight:400;color:#5d7088}
+.leed-scale .leed-plot>i{opacity:1!important}
+.leed-info p{margin:0;font-size:14px;line-height:1.5;color:#40536d}
+.leed-info strong{font-weight:600;color:#172d49}
+.leed-name button{min-height:32px;width:auto;margin:2px 0 -6px;padding:0;font-size:13px;font-weight:500;color:var(--blue,#205cb7);text-decoration:underline;background:none;border:0;cursor:pointer}
+.leed-plot.at-platinum>i.lv-platinum,.leed-plot.at-gold>i.lv-gold{opacity:1}
+.leed-read{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;padding-bottom:12px}
+.leed-read p{margin:0;font-size:14px;line-height:1.6;color:#40536d}
+.leed-read b{font-weight:600;color:#172d49}
+.building-photo .leed-badge{position:absolute;top:12px;right:12px;z-index:2;padding:5px 9px;font-size:12px;line-height:1.3;font-weight:600;font-style:normal;border-radius:2px;color:#fff;background:#123f6b}
+.building-photo.show-map .leed-badge{display:none}
+.building-tools .leed-filter{padding:10px 13px;min-height:40px;font-size:13px;border:1px solid #c5d2e1;border-radius:3px;background:#fff;color:#355879;cursor:pointer}
+.leed-filter[aria-pressed=true]{background:#123f6b!important;border-color:#123f6b!important;color:#fff!important}
+.leed-filter:focus-visible,.leed button:focus-visible{outline:2px solid var(--blue,#205cb7);outline-offset:2px}
+.leed-filter small{opacity:.75;font-size:11px}
+@media(max-width:800px){
+  .market-head .market-q{flex-wrap:nowrap}
+  .leed-top{flex-direction:column;align-items:stretch}
+  .leed-row{grid-template-columns:1fr;gap:6px}
+  .leed-scale>span{display:none}
+  .leed-scale{position:sticky;top:0;z-index:2;padding-top:8px;background:#fff}
+  .leed-scale b{font-size:12px}.leed-scale small{font-size:11px}.leed-scale b:nth-of-type(-n+2) small{display:none}
+  .leed-read{grid-template-columns:1fr}
+}

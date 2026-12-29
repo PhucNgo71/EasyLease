@@ -1,7 +1,7 @@
 // Tab "Phân tích thị trường": dữ liệu Mazeasy ở trên (own.js), số chung của các hãng ở dưới. Dữ liệu: market-data.js.
 (()=>{
   const M=window.MARKET,flow=document.getElementById('flow-info');if(!M||!flow)return;
-  const get=id=>document.getElementById(id),HASH='#bao-cao',TEAM='#nhap-lieu';
+  const get=id=>document.getElementById(id),HASH='#bao-cao',TEAM='#nhap-lieu',LEED='#leed';
   const vn=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
   // Giá lưu bằng USD, hiện bằng nghìn ₫; tỷ lệ trống giữ nguyên %
   const K=v=>Math.round(v*M.fx/1000),kn=n=>n.toLocaleString('vi-VN'),money=(v,u)=>u?vn(v)+u:kn(K(v));
@@ -74,7 +74,7 @@
   function show(on){
     active=on;box.hidden=!on;tab.classList.toggle('sector-active',on);
     if(on){get('warehouse-intake').hidden=true;get('warehouse-sector').classList.remove('sector-active');hero.dataset.sector='report'}
-    const here=[HASH,TEAM].includes(location.hash),want=on?(here?location.hash:HASH):'';if(location.hash!==want&&(on||here))history.replaceState(null,'',location.pathname+location.search+want);
+    const here=[HASH,TEAM,LEED].includes(location.hash),want=on?(here?location.hash:HASH):'';if(location.hash!==want&&(on||here))history.replaceState(null,'',location.pathname+location.search+want);
   }
   tab.onclick=()=>{get('warehouse-sector').click();show(true)};
   ['office-sector','warehouse-sector','coworking-sector'].forEach(id=>get(id)?.addEventListener('click',()=>{if(active)show(false)}));
@@ -89,5 +89,5 @@
   build();
   const team=on=>{own.edit(on);get('own-toggle').textContent=on?'Đóng phần nhập dữ liệu':'Nhập dữ liệu Mazeasy (cho team)'};
   get('own-toggle').onclick=()=>{const on=location.hash!==TEAM;history.replaceState(null,'',location.pathname+location.search+(on?TEAM:HASH));team(on);if(on)get('own-view').scrollIntoView({behavior:'smooth',block:'start'})};
-  const open=()=>{if(![HASH,TEAM].includes(location.hash))return;team(location.hash===TEAM);if(!active)tab.click()};window.addEventListener('hashchange',open);open();
+  const open=()=>{if(![HASH,TEAM,LEED].includes(location.hash))return;team(location.hash===TEAM);if(!active)tab.click()};window.addEventListener('hashchange',open);open();
 })();
