@@ -127,3 +127,6 @@
 .market-lib .market-table{margin-top:18px}
 @media(max-width:900px){.own-fields{grid-template-columns:1fr 1fr}.own-chart .market-row{grid-template-columns:150px 1fr}.own-side{grid-column:1/-1;padding-bottom:12px}.own-chart .market-axis>:last-child{display:none}}
 @media(max-width:600px){.own-chart .market-row{grid-template-columns:98px 1fr}.own-edit{margin-inline:-14px;padding:18px 14px}}
+
+.market td small{display:block;color:#5d7088}
+.own-chart .market-axis span{white-space:nowrap}
