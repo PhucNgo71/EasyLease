@@ -1,4 +1,4 @@
-// Phần "Dữ liệu EasyLease" trên trang Phân tích thị trường: biểu đồ so với báo cáo các hãng, chỉ số, danh sách, bảng nhập cho team.
+// Phần "Dữ liệu Mazeasy" trên trang Phân tích thị trường: biểu đồ so với báo cáo các hãng, chỉ số, danh sách, bảng nhập cho team.
 window.OwnView=(host,{getSeg,team})=>{
   const O=window.OwnData,M=window.MARKET,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const vn=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}),dmy=d=>d.split('-').reverse().join('/');
@@ -28,14 +28,14 @@ window.OwnView=(host,{getSeg,team})=>{
   function render(){
     const seg=getSeg(),rows=(demo?O.demo():[...shared,...mine]).filter(r=>r.segment===seg.id).sort((a,b)=>b.date.localeCompare(a.date));
     host.hidden=!rows.length&&!edit&&!demo;
-    host.innerHTML=`<div class="market-sub"><h2>Dữ liệu EasyLease</h2>${edit?`<button type="button" class="outline" data-own="demo" aria-pressed="${demo}">${demo?'Tắt ví dụ':'Xem ví dụ'}</button>`:''}</div>${demo?'<p class="own-demo">Đang xem ví dụ. Tên tòa và số đều là giả, không phải dữ liệu thật.</p>':''}${warn.length&&edit?`<p class="own-demo">${warn.map(esc).join(' ')}</p>`:''}${rows.length?chart(rows.slice(0,12))+stats(rows)+(rows.length>12?`<p class="own-few">Biểu đồ hiện 12 dòng mới nhất trong ${rows.length} dòng. Các chỉ số tính trên tất cả.</p>`:''):`<p class="own-few">Chưa có dữ liệu ${seg.id==='office'?'văn phòng':'kho'} của EasyLease.</p>`}${edit?form():''}`;
+    host.innerHTML=`<div class="market-sub"><h2>Dữ liệu Mazeasy</h2>${edit?`<button type="button" class="outline" data-own="demo" aria-pressed="${demo}">${demo?'Tắt ví dụ':'Xem ví dụ'}</button>`:''}</div>${demo?'<p class="own-demo">Đang xem ví dụ. Tên tòa và số đều là giả, không phải dữ liệu thật.</p>':''}${warn.length&&edit?`<p class="own-demo">${warn.map(esc).join(' ')}</p>`:''}${rows.length?chart(rows.slice(0,12))+stats(rows)+(rows.length>12?`<p class="own-few">Biểu đồ hiện 12 dòng mới nhất trong ${rows.length} dòng. Các chỉ số tính trên tất cả.</p>`:''):`<p class="own-few">Chưa có dữ liệu ${seg.id==='office'?'văn phòng':'kho'} của Mazeasy.</p>`}${edit?form():''}`;
   }
   host.addEventListener('submit',e=>{e.preventDefault();const v=O.clean(Object.fromEntries(new FormData(e.target)));
     if(v.error){host.querySelector('.own-msg').textContent=`Chưa thêm được: ${v.error}.`;return}
     mine=[v.row,...mine];demo=false;msg=O.save(mine)?`Đã thêm ${v.row.building}.`:'Đã thêm, nhưng trình duyệt không cho lưu. Hãy tải file CSV trước khi đóng trang.';render()});
   host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.own==='demo'){demo=!demo;render()}
-    if(b.dataset.own==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([O.csv(mine)],{type:'text/csv;charset=utf-8'}));a.download='easylease-du-lieu-thi-truong.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+    if(b.dataset.own==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([O.csv(mine)],{type:'text/csv;charset=utf-8'}));a.download='mazeasy-du-lieu-thi-truong.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
     if(b.dataset.del){const [r]=mine.splice(+b.dataset.del,1);O.save(mine);msg=`Đã xóa ${r.building}.`;render()}});
   host.addEventListener('change',async e=>{if(e.target.type!=='file'||!e.target.files[0])return;const p=O.parse(await e.target.files[0].text()),has=new Set(mine.map(r=>JSON.stringify(r))),add=p.rows.filter(r=>!has.has(JSON.stringify(r)));
     mine=[...add,...mine];O.save(mine);demo=false;msg=`Đã nhập ${add.length} dòng.${p.rows.length>add.length?` Bỏ ${p.rows.length-add.length} dòng trùng.`:''}${p.errors.length?' Chưa nhập: '+p.errors.slice(0,5).join('; ')+'.':''}`;render()});

@@ -12,7 +12,7 @@
 
   // Khu vực nội dung
   const sec=document.createElement('div');sec.id='coworking-intake';sec.hidden=true;
-  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt, nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để EasyLease giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo. EasyLease xác nhận chỗ trống và báo giá chính thức.</div></div>
+  sec.innerHTML=`<div class="intake-grid"><div class="intake-intro"><span class="eyebrow">COWORKING · NGÀY / THÁNG / NĂM</span><h2>Chỗ ngồi linh hoạt, nội thất theo nhu cầu.</h2><p>Chọn hình thức, thời hạn và gói nội thất để xem chi phí tạm tính, sau đó gửi yêu cầu để Mazeasy giữ chỗ và tư vấn.</p><div class="intake-note">Giá và gói nội thất là mức tham khảo. Mazeasy xác nhận chỗ trống và báo giá chính thức.</div></div>
   <form id="cw-form" novalidate><div class="intake-fields">
     <fieldset class="cw-plans full"><legend>Hình thức</legend>${D.plans.map((p,i)=>`<label class="cw-option"><input type="radio" name="cw-plan" value="${p.id}" ${i===0?'checked':''}><span><b>${p.name}</b><small>${p.desc}</small><small class="cw-price">${vnd(p.day)}/ngày · ${vnd(p.month)}/tháng</small></span></label>`).join('')}</fieldset>
     <label>Số chỗ<input id="cw-seats" type="number" min="1" max="50" value="1" required></label>
@@ -22,7 +22,7 @@
     <label class="full">Ngày bắt đầu<input id="cw-start" type="date"></label>
     <fieldset class="cw-furniture full"><legend>Gói nội thất tiêu chuẩn</legend>${D.furniture.map((f,i)=>`<label class="cw-option"><input type="radio" name="cw-furn" value="${f.id}" ${i===0?'checked':''}><span><b>${f.name}</b><small class="cw-price">${f.month?'+'+vnd(f.month)+'/chỗ/tháng':'Đã gồm trong giá'}</small><ul>${f.items.map(x=>`<li>${x}</li>`).join('')}</ul></span></label>`).join('')}<p id="cw-furn-note" class="helper" hidden>Hot desk dùng chung bàn nên chỉ có gói Basic. Chọn chỗ cố định hoặc phòng riêng để nâng cấp nội thất.</p></fieldset>
   </div></form></div>
-  <div class="warehouse-result cw-quote" aria-live="polite"><span class="eyebrow">CHI PHÍ TẠM TÍNH · GIÁ THAM KHẢO</span><h2 id="cw-total">—</h2><p id="cw-sub" class="cw-sub"></p><table class="cw-table"><tbody id="cw-rows"></tbody></table><p class="helper">Giá mẫu để tham khảo, chưa phải báo giá. Chưa gồm đặt cọc, phí gửi xe và dịch vụ phát sinh (in ấn, phòng họp ngoài giờ…).</p><div class="stage-actions"><button id="cw-send" class="primary" type="button">Gửi yêu cầu cho EasyLease</button></div></div>`;
+  <div class="warehouse-result cw-quote" aria-live="polite"><span class="eyebrow">CHI PHÍ TẠM TÍNH · GIÁ THAM KHẢO</span><h2 id="cw-total">—</h2><p id="cw-sub" class="cw-sub"></p><table class="cw-table"><tbody id="cw-rows"></tbody></table><p class="helper">Giá mẫu để tham khảo, chưa phải báo giá. Chưa gồm đặt cọc, phí gửi xe và dịch vụ phát sinh (in ấn, phòng họp ngoài giờ…).</p><div class="stage-actions"><button id="cw-send" class="primary" type="button">Gửi yêu cầu cho Mazeasy</button></div></div>`;
   get('warehouse-intake').after(sec);
   get('cw-start').min=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 
@@ -74,9 +74,9 @@
     const zone=q.zone.options[q.zone.selectedIndex].text;
     const pick=window.cwSelection?.();
     const lines=[`${q.plan.name} · ${q.seats} chỗ · ${q.qty} ${unitLabel[q.unit]}${q.start?' · từ '+q.start.split('-').reverse().join('/'):''}`,`Nội thất ${q.furn.name} · Khu vực: ${zone}`,`Tạm tính: ${vnd(q.total)} (gồm VAT giả định)`];
-    lines.splice(1,0,pick?pick.text:'Vị trí: để EasyLease xếp chỗ');
+    lines.splice(1,0,pick?pick.text:'Vị trí: để Mazeasy xếp chỗ');
     const place=window.cwPlace?.();if(place)lines.unshift(`Địa điểm: ${place.brand} ${place.name} · ${place.address}`);
-    openLead({type:'coworking',title:'Giữ chỗ coworking.',intro:'EasyLease kiểm tra chỗ trống, xác nhận gói nội thất và gửi báo giá chính thức cho bạn.',lines,payload:{plan:q.plan.id,seats:q.seats,unit:q.unit,qty:q.qty,start:q.start,furniture:q.furn.id,zone:q.zone.value,place:place?.id||'',positions:pick?.ids||[],estimateVND:Math.round(q.total)}});
+    openLead({type:'coworking',title:'Giữ chỗ coworking.',intro:'Mazeasy kiểm tra chỗ trống, xác nhận gói nội thất và gửi báo giá chính thức cho bạn.',lines,payload:{plan:q.plan.id,seats:q.seats,unit:q.unit,qty:q.qty,start:q.start,furniture:q.furn.id,zone:q.zone.value,place:place?.id||'',positions:pick?.ids||[],estimateVND:Math.round(q.total)}});
   };
 
   // Chuyển tab: dùng lại trạng thái "ngoài luồng văn phòng" của tab Kho rồi đổi nội dung

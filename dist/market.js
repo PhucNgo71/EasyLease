@@ -1,4 +1,4 @@
-// Tab "Phân tích thị trường": dữ liệu EasyLease ở trên (own.js), số chung của các hãng ở dưới. Dữ liệu: market-data.js.
+// Tab "Phân tích thị trường": dữ liệu Mazeasy ở trên (own.js), số chung của các hãng ở dưới. Dữ liệu: market-data.js.
 (()=>{
   const M=window.MARKET,flow=document.getElementById('flow-info');if(!M||!flow)return;
   const get=id=>document.getElementById(id),HASH='#bao-cao',TEAM='#nhap-lieu';
@@ -12,7 +12,7 @@
   const tab=document.createElement('button');tab.id='report-sector';tab.type='button';tab.textContent='Phân tích thị trường';
   document.querySelector('.sector-switch').append(tab);
   const box=document.createElement('section');box.id='market-channel';box.className='market';box.hidden=true;box.setAttribute('aria-labelledby','market-title');
-  box.innerHTML=`<div class="market-head"><h1 id="market-title">Phân tích thị trường</h1><div class="market-q" role="group" aria-label="Chọn thị trường">${M.segments.map(s=>`<button type="button" data-seg="${s.id}">${s.name}</button>`).join('')}</div></div><section id="own-view" class="own" hidden></section><section id="market-body" aria-label="Thị trường chung"></section><p class="own-entry"><button type="button" class="text-button" id="own-toggle">Nhập dữ liệu EasyLease (cho team)</button></p>`;
+  box.innerHTML=`<div class="market-head"><h1 id="market-title">Phân tích thị trường</h1><div class="market-q" role="group" aria-label="Chọn thị trường">${M.segments.map(s=>`<button type="button" data-seg="${s.id}">${s.name}</button>`).join('')}</div></div><section id="own-view" class="own" hidden></section><section id="market-body" aria-label="Thị trường chung"></section><p class="own-entry"><button type="button" class="text-button" id="own-toggle">Nhập dữ liệu Mazeasy (cho team)</button></p>`;
   flow.append(box);const body=get('market-body'),own=window.OwnView(get('own-view'),{getSeg:()=>seg,team:()=>location.hash===TEAM});
 
   const latest=(f,keys)=>[...M.quarters].reverse().find(k=>f.data[k]&&keys.some(x=>f.data[k][x]!=null));
@@ -85,7 +85,7 @@
   document.querySelector('#flow-info>.intake-grid').append(strip('office','<b>Hạng A ở TP.HCM:</b> giá khoảng 48–53 USD/m²/tháng, còn trống khoảng 10–18% tùy hãng.'));
   get('warehouse-intake').append(strip('warehouse','<b>Kho xây sẵn phía Nam:</b> giá khoảng 4,7–5,1 USD/m²/tháng, còn trống 6–20% tùy hãng.'));
   build();
-  const team=on=>{own.edit(on);get('own-toggle').textContent=on?'Đóng phần nhập dữ liệu':'Nhập dữ liệu EasyLease (cho team)'};
+  const team=on=>{own.edit(on);get('own-toggle').textContent=on?'Đóng phần nhập dữ liệu':'Nhập dữ liệu Mazeasy (cho team)'};
   get('own-toggle').onclick=()=>{const on=location.hash!==TEAM;history.replaceState(null,'',location.pathname+location.search+(on?TEAM:HASH));team(on);if(on)get('own-view').scrollIntoView({behavior:'smooth',block:'start'})};
   const open=()=>{if(![HASH,TEAM].includes(location.hash))return;team(location.hash===TEAM);if(!active)tab.click()};window.addEventListener('hashchange',open);open();
 })();

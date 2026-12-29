@@ -1,4 +1,4 @@
-// Dữ liệu riêng của EasyLease. Cách đọc CSV, tính toán và nhập liệu cho trang Phân tích thị trường.
+// Dữ liệu riêng của Mazeasy. Cách đọc CSV, tính toán và nhập liệu cho trang Phân tích thị trường.
 // Nguồn hiện cho MỌI khách: OWN_DATA bên dưới, hoặc Google Sheet công bố dạng CSV (EASYLEASE_CONFIG.marketSheet trong config.js).
 // Dòng nhập trên trang chỉ lưu ở trình duyệt đang dùng. Trang web là công khai: KHÔNG ghi tên khách thuê.
 window.OWN_DATA=[];

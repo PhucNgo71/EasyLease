@@ -14,7 +14,7 @@
     box.querySelectorAll('.cw-place').forEach(c=>{const on=c.dataset.place===chosen?.id,b=c.querySelector('button');c.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Đang chọn · bấm để bỏ':'Chọn địa điểm này'});
     box.querySelector('#cw-place-now').textContent=chosen?`Đang chọn: ${chosen.brand} ${chosen.name}.`:'Chưa chọn địa điểm.';
     if(chosen){zone.value=chosen.zone;zone.dispatchEvent(new Event('change',{bubbles:true}))}
-    ref.hidden=!chosen;if(chosen)ref.innerHTML=`<b>${chosen.brand} ${chosen.name}:</b> ${chosen.prices.length?'giá công khai '+chosen.prices.map(([v,n,u])=>`${v} (${link(u,n)})`).join('; '):'chưa có giá công khai'}. Số tiền bên trên tính theo bảng giá mẫu của EasyLease, chưa phải giá của địa điểm này.`;
+    ref.hidden=!chosen;if(chosen)ref.innerHTML=`<b>${chosen.brand} ${chosen.name}:</b> ${chosen.prices.length?'giá công khai '+chosen.prices.map(([v,n,u])=>`${v} (${link(u,n)})`).join('; '):'chưa có giá công khai'}. Số tiền bên trên tính theo bảng giá mẫu của Mazeasy, chưa phải giá của địa điểm này.`;
   }
   const ref=document.createElement('p');ref.className='cw-place-ref';ref.hidden=true;sec.querySelector('#cw-sub').after(ref);
   box.addEventListener('click',e=>{const b=e.target.closest('.cw-place button');if(b)choose(b.closest('.cw-place').dataset.place)});

@@ -1,5 +1,5 @@
 // Bước Proposal (văn phòng): khách xếp mức ưu tiên các hạng mục ảnh hưởng giá thuê,
-// làm cơ sở để EasyLease đàm phán với tòa nhà. Gửi kèm yêu cầu tư vấn và đưa vào file proposal.
+// làm cơ sở để Mazeasy đàm phán với tòa nhà. Gửi kèm yêu cầu tư vấn và đưa vào file proposal.
 (()=>{
   const get=id=>document.getElementById(id);
   const FACTORS=[
@@ -22,14 +22,14 @@
   function build(){
     const review=get('proposal-review');if(!review||get('negotiation-panel'))return !!review;
     const panel=document.createElement('section');panel.id='negotiation-panel';panel.className='negotiation-panel';
-    panel.innerHTML=`<div class="nego-head"><div><span class="eyebrow">ƯU TIÊN ĐÀM PHÁN · GỬI TÒA NHÀ</span><h3>Điều gì quan trọng nhất với bạn?</h3><p>Chọn mức ưu tiên cho các hạng mục ảnh hưởng trực tiếp đến giá thuê. EasyLease dùng danh sách này để làm rõ mục tiêu với bạn và trao đổi với tòa nhà.</p></div><span id="nego-count" class="source-pill">Chưa chọn hạng mục nào</span></div>
+    panel.innerHTML=`<div class="nego-head"><div><span class="eyebrow">ƯU TIÊN ĐÀM PHÁN · GỬI TÒA NHÀ</span><h3>Điều gì quan trọng nhất với bạn?</h3><p>Chọn mức ưu tiên cho các hạng mục ảnh hưởng trực tiếp đến giá thuê. Mazeasy dùng danh sách này để làm rõ mục tiêu với bạn và trao đổi với tòa nhà.</p></div><span id="nego-count" class="source-pill">Chưa chọn hạng mục nào</span></div>
     <div class="nego-list">${FACTORS.map(([id,name,why])=>`<div class="nego-row" role="group" aria-labelledby="nego-${id}"><div><b id="nego-${id}">${name}</b><small>${why}</small></div><div class="nego-levels">${LEVELS.map(([lv,t])=>`<label><input type="radio" name="nego-${id}" value="${lv}"><span>${t}</span></label>`).join('')}</div></div>`).join('')}</div>`;
     const checklist=review.querySelector('.review-checklist');
     (checklist||review.querySelector('.stage-actions')).before(panel);
     panel.addEventListener('change',e=>{const m=e.target.name?.match(/^nego-(.+)$/);if(!m)return;state[m[1]]=e.target.value;count()});
 
     const actions=review.querySelector('.stage-actions');
-    const send=document.createElement('button');send.id='review-send';send.type='button';send.className='outline';send.textContent='Gửi yêu cầu tư vấn cho EasyLease';
+    const send=document.createElement('button');send.id='review-send';send.type='button';send.className='outline';send.textContent='Gửi yêu cầu tư vấn cho Mazeasy';
     actions.querySelector('#review-download')?.before(send);
     send.onclick=sendRequest;
     return true;
