@@ -120,11 +120,11 @@
     Object.entries(zones).forEach(([k,z])=>z.classList.toggle('is-inactive',k!==p));
     nodes.forEach((g,id)=>{const on=sel.has(id);g.classList.toggle('is-selected',on);if(g.hasAttribute('aria-pressed'))g.setAttribute('aria-pressed',on)});
     const st=get('cw-pick-status');const want=Math.round(+seatsInput.value)||0;
-    if(!sel.size){st.className='cw-pick-status';st.textContent=p==='private'?'Chưa chọn phòng. Bấm vào một cụm 2 bàn còn trống ở khu Phòng riêng.':'Chưa chọn vị trí. Bạn có thể bấm chọn bàn trên sơ đồ, hoặc để EasyLease xếp chỗ theo số chỗ đã nhập.';return}
+    if(!sel.size){st.className='cw-pick-status';st.textContent=p==='private'?'Chưa chọn phòng. Bấm vào một cụm 2 bàn còn trống ở khu Phòng riêng.':'Chưa chọn vị trí. Bạn có thể bấm chọn bàn trên sơ đồ, hoặc để Mazeasy xếp chỗ theo số chỗ đã nhập.';return}
     const ids=[...sel].sort(byNum),cap=p==='private'?sel.size*2:sel.size,diff=want-cap;
     const what=p==='private'?`${sel.size} phòng (${cap} chỗ): ${ids.map(labelOf).join(', ')}`:`${sel.size} bàn: ${ids.map(labelOf).join(', ')}`;
     st.className='cw-pick-status '+(diff===0?'is-ok':'is-warn');
-    st.textContent=`Đã chọn ${what}.`+(diff>0?` Bạn nhập ${want} chỗ, EasyLease sẽ xếp thêm ${diff} chỗ gần các vị trí này.`:diff<0?` Số chỗ đang nhập (${want}) ít hơn số chỗ đã chọn.`:'');
+    st.textContent=`Đã chọn ${what}.`+(diff>0?` Bạn nhập ${want} chỗ, Mazeasy sẽ xếp thêm ${diff} chỗ gần các vị trí này.`:diff<0?` Số chỗ đang nhập (${want}) ít hơn số chỗ đã chọn.`:'');
   }
   const announce=()=>window.dispatchEvent(new CustomEvent('cw-map-change',{detail:{ids:[...sel],plan:currentPlan()}}));
   function toggle(id){

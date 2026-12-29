@@ -106,3 +106,6 @@ main>.flow-info{margin-top:24px}
 .grade-compare{margin-top:18px}
 @media(max-width:800px){.building-context{flex-direction:row!important;justify-content:space-between;gap:12px}.building-context>button{flex:none;align-self:center}.budget-heading .source-pill{display:none}}
 @media(max-width:560px){.grade-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4px;padding:2px 4px 8px}.grade-cards button{flex:0 0 74%;scroll-snap-align:start}}
+
+/* Logo Mazeasy */
+.lg{display:block;height:30px;width:auto;overflow:visible}.lg-way{stroke:#205cb7}.lg-easy{fill:#205cb7}header .lg-way{stroke:#7fb0f5}header .lg-easy{fill:#7fb0f5}footer .lg{height:24px}header .logo span{letter-spacing:1px;margin-top:8px}

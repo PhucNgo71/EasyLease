@@ -1,4 +1,4 @@
-# EasyLease
+# Mazeasy
 
 Nền tảng demo hỗ trợ quyết định thuê bất động sản: thông tin có nguồn, lựa chọn mặt bằng, test-fit sơ bộ và ngân sách có công thức.
 
@@ -21,7 +21,7 @@ Mở http://127.0.0.1:5173. Có thể dùng `npm start` và `npm run check` nế
 - Google Maps được nhúng trực tiếp; mô hình 3D riêng là hình khối minh họa, không trích xuất mesh hay tile từ Google.
 - Coworking: thuê theo ngày/tháng/năm (hot desk, chỗ cố định, phòng riêng), chọn vị trí trên sơ đồ mặt bằng (chỗ ngồi hoặc cả phòng), chọn gói nội thất Basic/Medium/Nâng cao, xem chi phí tạm tính và gửi yêu cầu giữ chỗ. Giá mẫu nằm trong `dist/coworking-data.js`.
 - Ưu tiên đàm phán: ở bước Proposal, khách chọn mức Bắt buộc/Ưu tiên/Linh hoạt cho 12 hạng mục ảnh hưởng giá thuê; kết quả đi kèm yêu cầu tư vấn và file proposal.
-- Gửi yêu cầu cho EasyLease: một form chung cho văn phòng, coworking và đặt lịch tham quan. Khai báo nơi nhận trong `dist/config.js` (`leadEndpoint`); để trống thì yêu cầu chỉ lưu trên trình duyệt.
+- Gửi yêu cầu cho Mazeasy: một form chung cho văn phòng, coworking và đặt lịch tham quan. Khai báo nơi nhận trong `dist/config.js` (`leadEndpoint`); để trống thì yêu cầu chỉ lưu trên trình duyệt.
 - Bước Mặt bằng ghi rõ từng phương án có đáp ứng brief (số bàn, số phòng) hay không; bước Proposal cảnh báo nếu test-fit chưa đạt.
 - Kho logistics: tạo và tải brief vận hành, theo dõi các thông tin cần xác minh. Chưa kết nối nguồn cung hoặc tính ngân sách công nghiệp.
 
@@ -35,11 +35,14 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 
 - `dist/`: toàn bộ ứng dụng static, có thể host trực tiếp.
 - `dist/visual.js`, `dist/visual.css`: hình đứng trước ở mọi bước (hình lớn đầu trang, kho, hạng hoàn thiện, ảnh trong proposal).
+- `dist/market-data.js`, `dist/market.js`: trang Phân tích thị trường (`#bao-cao`), phần số chung của CBRE, JLL, Savills, Cushman & Wakefield. Cách thêm quý mới ghi ở đầu `market-data.js`.
+- `dist/own-data.js`, `dist/own.js`: dữ liệu riêng của Mazeasy trên cùng trang. Team mở `#nhap-lieu` để nhập; muốn mọi khách thấy thì đặt `marketSheet` trong `config.js`.
+- `dist/coworking-places.js`: địa điểm coworking thật (UPGen), dữ liệu và nguồn ở `COWORKING.places` trong `coworking-data.js`.
 - `dist/coworking-motion.js`, `dist/coworking-motion.css`: chuyển động của tab Coworking.
 - `dist/buildings.js`: danh mục tòa nhà và nguồn thông tin.
 - `dist/flow.js`: brief, chọn tòa nhà, nhánh kho logistics.
 - `dist/planner.js`: test-fit, budget và xuất proposal.
-- `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline EasyLease.
+- `dist/config.js`: nơi nhận yêu cầu (leadEndpoint), email/hotline Mazeasy.
 - `dist/coworking-data.js`, `dist/coworking.js`: bảng giá mẫu và tab Coworking.
 - `dist/coworking-layout.js`: sơ đồ chỗ ngồi coworking theo Co-working Prototype Layout #12 (hot desk #9–#26, chỗ cố định #27–#38, phòng riêng 2 chỗ #1–#8; danh sách chỗ đã có người ở đầu file).
 - `dist/lead.js`: form gửi yêu cầu chung.
@@ -47,7 +50,7 @@ Budget văn phòng dùng JLL APAC 2026: mức TP.HCM 1.150 USD/m² dẫn lại t
 - `dist/fit-hint.js`: đánh giá mức đáp ứng brief của từng mặt bằng.
 - `dist/features.css`: giao diện cho các phần trên.
 - `dist/scene.js`: mô hình 3D minh họa trên Canvas.
-- `dist/corporate.css`: giao diện navy–trắng EasyLease.
+- `dist/corporate.css`: giao diện navy–trắng Mazeasy.
 - `server.cjs`: server preview cục bộ, không dùng cho production.
 
 Ảnh và bản đồ thuộc các nhà cung cấp được dẫn nguồn; repository không bao gồm bản sao các ảnh đó. Không có API key cần thiết cho bản demo.
