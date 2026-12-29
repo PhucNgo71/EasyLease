@@ -32,8 +32,8 @@
     tf.querySelector('.grade-note').textContent=`${grade.name}. ${grade.desc} Gợi ý ${desks[grade.style]}.`;
     const cap=window.leasingBrief?.budget;
     box.querySelectorAll('[data-grade]').forEach(c=>{const g=GRADES.find(x=>x.id===c.dataset.grade),b=window.budgetAt?.(g.factor);c.setAttribute('aria-pressed',String(g===grade));
-      c.querySelector('strong').textContent=b?vi(b.total*b.fx/1e9,2)+' tỷ':'—';c.querySelector('small').textContent=b?`${vi(b.total*b.fx/b.fitArea/1e6,1)} triệu/m² · ×${vi(g.factor,2)}`:'';
-      const tag=c.querySelector('em');tag.textContent=b&&cap?(b.total*b.fx>cap*1e9?'Vượt ngân sách':'Trong ngân sách'):'';tag.className=b&&cap&&b.total*b.fx>cap*1e9?'over':''});
+      c.querySelector('strong').textContent=b?window.fitoutUsd(b.total):'—';c.querySelector('small').textContent=b?`${window.fitoutUsd(b.total/b.fitArea)}/m² · ×${vi(g.factor,2)}`:'';
+      const tag=c.querySelector('em');tag.textContent=b&&cap?(b.total>cap?'Vượt ngân sách':'Trong ngân sách'):'';tag.className=b&&cap&&b.total>cap?'over':''});
   }
   window.addEventListener('easylease-budget',()=>{const g=GRADES.find(x=>x.factor===Number(sel.value));if(g)grade=g;paint()});
   // Rà soát proposal: thêm dòng hạng
