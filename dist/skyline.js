@@ -29,7 +29,6 @@
   const intro = document.createElement('section');
   intro.className = 'sky-intro';
   const gallery=[
-    {src:'office-lounge.jpg',caption:'Office interiors',alt:'Sunlit lounge beside glass meeting rooms',credit:'Aalo Lens',photo:'QVVHV24DA_o'},
     {src:'saigon.jpg',caption:'Ho Chi Minh City',alt:'Ho Chi Minh City skyline across the river',credit:'Thompson Le',photo:'aSrCiMu5fpQ'},
     {src:'dragon-bridge.jpg',caption:'Da Nang',alt:'Dragon Bridge illuminated at night',credit:'Vincent Yap',photo:'2XxLDEq7YqA'}
   ];

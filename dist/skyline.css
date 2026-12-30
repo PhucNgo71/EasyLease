@@ -1,6 +1,5 @@
 /* Search-first variation at ?layout=skyline
    Photography under the Unsplash License (https://unsplash.com/license)
-   office-lounge.jpg — Aalo Lens https://unsplash.com/photos/QVVHV24DA_o
    saigon.jpg — Thompson Le https://unsplash.com/photos/aSrCiMu5fpQ
    bitexco.jpg — Tat Linh Nguyen https://unsplash.com/photos/ZYMBrPo4XPk
    thu-thiem.jpg — Kate Le https://unsplash.com/photos/TJvH2nqycvE
@@ -20,7 +19,6 @@
 .sky-intro{position:relative;height:clamp(387px,32vw,520px);display:flex;align-items:center;color:white}
 .sky-gallery{position:absolute;inset:0 calc(-1 * var(--gutter)) -100px;z-index:-1;background:#0b254a;overflow:hidden}
 .sky-gallery img,.sky-gallery:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 54%}
-.sky-gallery img[src="office-lounge.jpg"]{transform:scaleX(-1);object-position:52% 63%}
 .sky-gallery img[src="saigon.jpg"]{object-position:center 75%}
 .sky-gallery:after{content:'';background:linear-gradient(90deg,#061a36ed,#0a2344af 31%,#14263721 72%,#0518330d),linear-gradient(0deg,#04193195,transparent 32%)}
 .sky-copy{margin-top:-12px}
@@ -208,7 +206,7 @@
  .sky-controls button{width:32px;height:32px}
  .sky-controls .sky-icon{width:14px}
  .sky-gallery{bottom:-136px}
- .sky-gallery img[src="office-lounge.jpg"]{object-position:31% center}
+ .sky-gallery img[src="saigon.jpg"]{object-position:67% 75%}
  .sky-gallery:after{background:linear-gradient(90deg,#061c38ee,#0b2348a1 52%,#101a2c33),linear-gradient(0deg,#07193577,transparent)}
  .sky-kicker{font-size:9px;letter-spacing:1.6px;gap:9px}
  .sky-kicker:before{width:22px}
