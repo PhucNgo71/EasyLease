@@ -1,55 +1,177 @@
-/* A local structured leasing checklist. No API calls or external transmission. */
-(()=>{
-'use strict';
-const topics=[
- {id:'fire',name:'PCCC',icon:'01',title:'Bạn đã kiểm tra hồ sơ và phương án PCCC cho diện tích thuê chưa?',why:'Cần làm rõ hồ sơ của tòa nhà, phạm vi áp dụng cho phần thuê và các thay đổi sau fit-out.',options:['Chưa có thông tin','Đã yêu cầu hồ sơ','Đã nhận tài liệu, cần chuyên gia kiểm tra'],fields:[],ask:'Đề nghị cung cấp hồ sơ PCCC áp dụng cho tòa nhà và phần thuê; bản vẽ lối thoát nạn; quy trình phê duyệt fit-out và diễn tập. Nhờ đơn vị chuyên môn xác nhận phạm vi, hiệu lực và yêu cầu áp dụng.'},
- {id:'cooling',name:'Hệ lạnh',icon:'02',title:'Đội ngũ cần điều hòa vào khung giờ nào?',why:'Giờ cấp lạnh, tải lạnh và cách tính ngoài giờ có thể ảnh hưởng trực tiếp đến vận hành và chi phí.',options:['Giờ hành chính','Thường xuyên ngoài giờ / cuối tuần','24/7 hoặc có phòng máy riêng','Chưa xác định'],fields:[],ask:'Hỏi loại hệ lạnh, giờ cấp lạnh, tải lạnh được cấp, gió tươi, kiểm soát nhiệt độ từng khu, phí ngoài giờ và khả năng cấp lạnh riêng cho phòng máy.'},
- {id:'people',name:'Sức chứa',icon:'03',title:'Có bao nhiêu người cùng hiện diện vào giờ cao điểm?',why:'Số bàn bố trí được không đồng nghĩa với sức chứa được phép. Cần đối chiếu với thông gió, vệ sinh, thang máy và phương án thoát nạn.',options:[],fields:[['peak','Người hiện diện cao điểm','number',0,20000],['growth','Nhân sự dự kiến sau 2–3 năm','number',0,20000]],ask:'Đề nghị xác nhận sức chứa theo mặt bằng và hồ sơ kỹ thuật; công suất gió tươi, vệ sinh, thang máy và các giới hạn vận hành. So sánh với nhu cầu cao điểm và tăng trưởng.'},
- {id:'parking',name:'Đậu xe',icon:'04',title:'Bạn cần bao nhiêu chỗ đậu xe cho nhân viên và khách?',why:'Phân biệt chỉ tiêu được cam kết trong hợp đồng với số chỗ còn trống tại thời điểm khảo sát.',options:[],fields:[['bikes','Xe máy','number',0,20000],['cars','Ô tô','number',0,5000],['visitors','Chỗ cho khách / ngày','number',0,1000]],ask:'Hỏi số chỗ được phân bổ và cam kết, phí xe máy/ô tô, bãi dự phòng, chỗ cho khách, xe điện, giờ mở cửa và điều kiện điều chỉnh khi tăng nhân sự.'},
- {id:'lunch',name:'Bữa trưa',icon:'05',title:'Nhân viên ưu tiên phương án bữa trưa nào?',why:'Kiểm tra thực tế vào giờ trưa: thời gian chờ thang máy, chỗ ngồi, giá và quãng đường đi bộ.',options:['Ăn tại tòa nhà / căn tin','Đi bộ trong khoảng 5–10 phút','Mang cơm / pantry / đặt giao','Kết hợp nhiều phương án'],fields:[],ask:'Khảo sát lựa chọn ăn trưa và mức giá quanh tòa nhà; khả năng tiếp nhận giao đồ ăn, chỗ dùng bữa, pantry và thời gian chờ thang máy giờ cao điểm.'},
- {id:'commute',name:'Đi làm',icon:'06',title:'Nhân viên chủ yếu đi làm bằng phương tiện nào?',why:'Đánh giá hành trình từ khu vực xuất phát đến cửa văn phòng vào giờ thực tế, bao gồm gửi xe và lên tầng.',options:['Xe máy','Ô tô / đi chung xe','Metro / xe buýt','Kết hợp nhiều phương tiện'],fields:[['origin','Khu vực xuất phát chính (không cần địa chỉ nhà)','text']],ask:'Đo thử thời gian đi làm giờ cao điểm từ các khu vực chính; kiểm tra đường vào/ra, quay đầu, điểm đón trả, đi bộ từ trạm, thời gian gửi xe và xếp hàng thang máy.'},
- {id:'renewal',name:'Gia hạn',icon:'07',title:'Nếu muốn ở lại sau kỳ thuê đầu tiên, bạn ưu tiên điều gì?',why:'Nên thống nhất cách gia hạn và khả năng mở rộng sớm, trước khi đầu tư fit-out.',options:['Quyền gia hạn và thời gian báo trước','Cách tính giá / mức tăng khi gia hạn','Quyền mở rộng / chuyển tầng','Linh hoạt thu hẹp hoặc chấm dứt'],fields:[['term','Thời hạn thuê dự kiến (năm)','number',1,30]],ask:'Đưa vào đàm phán quyền gia hạn, hạn thông báo, công thức xác định giá và mức tăng, điều kiện mở rộng/chuyển diện tích, hoàn trả mặt bằng và xử lý chi phí fit-out còn lại. Nhờ tư vấn pháp lý rà soát điều khoản.'}
-];
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let scope='general',answers={},index=0;
-const button=document.createElement('button');button.className='guide-fab';button.type='button';button.innerHTML='<span aria-hidden="true">✳</span> Leasing guide';button.setAttribute('aria-haspopup','dialog');document.body.append(button);
-const launch=document.createElement('section');launch.className='guide-intro';launch.innerHTML='<div><span class="eyebrow">BEFORE YOU COMMIT</span><h3>Ask the right questions.</h3><p>PCCC · HVAC · People · Parking · Lunch · Commute · Renewal</p></div><button type="button" class="outline">Mở trợ lý hướng dẫn <span aria-hidden="true">↗</span></button>';document.querySelector('#flow-info>.intake-grid')?.after(launch);
-const dialog=document.createElement('dialog');dialog.id='leasing-guide';dialog.setAttribute('aria-labelledby','guide-title');dialog.innerHTML='<div class="guide-head"><div><span class="eyebrow">MAZEASY / LEASING GUIDE</span><h2 id="guide-title">Hỏi kỹ trước khi thuê.</h2><p id="guide-context"></p></div><button type="button" class="guide-close" aria-label="Đóng trợ lý">×</button></div><div class="guide-mode" id="guide-mode" role="status">Checklist hướng dẫn · câu trả lời lưu trong phiên này.</div><div class="guide-body"><nav class="guide-topics" aria-label="Các chủ đề cần kiểm tra"></nav><div id="guide-content"></div></div>';document.body.append(dialog);
-const close=()=>{dialog.close();button.focus()};dialog.querySelector('.guide-close').onclick=close;
-function load(){try{answers=JSON.parse(sessionStorage.getItem('mazeasy-guide-v1-'+scope)||'{}');if(scope!=='general'&&!Object.keys(answers).length){const general=JSON.parse(sessionStorage.getItem('mazeasy-guide-v1-general')||'{}');for(const t of topics)if(t.id!=='fire'&&general[t.id])answers[t.id]=general[t.id]}}catch{answers={}}index=0;}
-function save(){try{sessionStorage.setItem('mazeasy-guide-v1-'+scope,JSON.stringify(answers))}catch{}renderReview()}
-function title(){return scope==='general'?'Nhu cầu chung · chưa gắn với một tòa nhà':window.currentBuilding?.name||'Tòa nhà đang chọn'}
-function answered(t){const a=answers[t.id];return !!a&&(!!a.choice||Object.values(a.values||{}).some(v=>v!==''&&v!=null)||!!a.notes||a.unknown)}
-function open(){if(!dialog.open)dialog.showModal();render();dialog.querySelector('.guide-close').focus()}
-button.onclick=open;launch.querySelector('button').onclick=open;
-function render(){
- $('guide-context').textContent=title();const nav=dialog.querySelector('.guide-topics');nav.replaceChildren();
- topics.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=`${answered(t)?'✓':t.icon} ${t.name}`;if(i===index)b.setAttribute('aria-current','step');b.onclick=()=>{index=i;render()};nav.append(b)});
- const result=document.createElement('button');result.type='button';result.textContent='Tổng hợp';result.onclick=()=>{index=topics.length;render()};if(index===topics.length)result.setAttribute('aria-current','step');nav.append(result);
- const content=$('guide-content');content.replaceChildren();if(index===topics.length){renderSummary(content);return}
- const t=topics[index],a=answers[t.id]||{},count=topics.filter(answered).length;
- const progress=document.createElement('p');progress.className='guide-progress';progress.textContent=`CHỦ ĐỀ ${index+1} / ${topics.length} · ĐÃ TRẢ LỜI ${count}/${topics.length}`;
- const heading=document.createElement('h3');heading.textContent=t.title;heading.tabIndex=-1;const why=document.createElement('p');why.className='guide-why';why.textContent=t.why;content.append(progress,heading,why);
- const form=document.createElement('form');form.className='guide-form';
- if(t.options.length){const set=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent='Chọn phương án gần nhất';set.append(legend);t.options.forEach((v,i)=>{const l=document.createElement('label');l.className='guide-option';const r=document.createElement('input');r.type='radio';r.name='choice';r.value=v;r.checked=a.choice===v;const span=document.createElement('span');span.textContent=v;l.append(r,span);set.append(l)});form.append(set)}
- const fields=document.createElement('div');fields.className='guide-fields';for(const [id,label,type,min,max]of t.fields){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.name=id;input.type=type;input.maxLength=160;if(type==='number'){input.min=min;input.max=max;input.step=1;input.inputMode='numeric'}input.value=a.values?.[id]??'';input.placeholder=t.id==='people'&&id==='peak'?String(Math.ceil((window.leasingBrief?.people||40)*(window.leasingBrief?.attendance||80)/100)):'Chưa xác định';l.append(input);fields.append(l)}form.append(fields);
- const note=document.createElement('label');note.textContent='Ghi chú / câu hỏi riêng (không bắt buộc)';const ta=document.createElement('textarea');ta.name='notes';ta.maxLength=600;ta.rows=3;ta.value=a.notes||'';ta.placeholder='Ghi nhu cầu hoặc thông tin bạn đã nhận được. Không nhập dữ liệu nhạy cảm.';note.append(ta);form.append(note);
- const ask=document.createElement('details');ask.className='guide-ask';const summary=document.createElement('summary');summary.textContent='Cần hỏi gì khi đi xem tòa nhà?';const p=document.createElement('p');p.textContent=t.ask;ask.append(summary,p);form.append(ask);
- const actions=document.createElement('div');actions.className='guide-actions';const back=document.createElement('button');back.type='button';back.className='text-button';back.textContent='Quay lại';back.disabled=index===0;back.onclick=()=>{index--;render()};const unknown=document.createElement('button');unknown.type='button';unknown.className='outline';unknown.textContent='Chưa biết · cần hỏi';unknown.onclick=()=>{answers[t.id]={choice:'',values:{},notes:ta.value,unknown:true};save();index++;render()};const next=document.createElement('button');next.type='submit';next.className='primary';next.textContent=index===topics.length-1?'Xem tổng hợp ↗':'Lưu & tiếp tục →';actions.append(back,unknown,next);form.append(actions);
- const status=document.createElement('p');status.className='guide-validation';status.setAttribute('role','status');form.append(status);
- form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form),values=Object.fromEntries(t.fields.map(([id])=>[id,String(data.get(id)||'').trim()])),choice=String(data.get('choice')||'');if(!choice&&!Object.values(values).some(Boolean)&&!ta.value.trim()){status.textContent='Chọn một phương án, nhập nhu cầu hoặc bấm “Chưa biết · cần hỏi”.';return}answers[t.id]={choice,values,notes:ta.value.trim(),unknown:false};save();index++;render()};content.append(form);if(dialog.open)heading.focus();
-}
-function responseText(t){const a=answers[t.id];if(!a)return 'Chưa trả lời';const parts=[];if(a.unknown)parts.push('Chưa biết · cần hỏi');if(a.choice)parts.push(a.choice);for(const [id,label]of t.fields)if(a.values?.[id]!==''&&a.values?.[id]!=null)parts.push(label+': '+a.values[id]);if(a.notes)parts.push(a.notes);return parts.join(' · ')||'Chưa trả lời'}
-function reportHTML(){return '<section><h2>Leasing due diligence · '+esc(title())+'</h2><p>Yêu cầu và thông tin do khách cung cấp. Chưa được xác minh với tòa nhà. Đây là checklist chuẩn bị khảo sát, không phải kết luận tuân thủ hay tư vấn pháp lý.</p>'+topics.map(t=>'<article><h3>'+esc(t.name)+'</h3><p>'+esc(responseText(t))+'</p><p><b>Cần hỏi:</b> '+esc(t.ask)+'</p></article>').join('')+'</section>'}
-window.leasingGuideHTML=reportHTML;
-function renderSummary(content){
- const h=document.createElement('h3');h.textContent='Brief sẵn sàng cho buổi khảo sát.';const p=document.createElement('p');p.className='guide-why';p.textContent=`${topics.filter(answered).length}/7 chủ đề đã ghi nhận. Các câu trả lời là thông tin bạn cung cấp; chưa có xác minh từ tòa nhà.`;content.append(h,p);
- const list=document.createElement('div');list.className='guide-report';for(const t of topics){const d=document.createElement('details'),s=document.createElement('summary');s.textContent=t.name+' · '+(answered(t)&&!answers[t.id]?.unknown?'Đã ghi nhận nhu cầu':'Cần hỏi');const ans=document.createElement('p');ans.textContent=responseText(t);const ask=document.createElement('p');ask.className='guide-question';ask.textContent='Cần hỏi: '+t.ask;d.append(s,ans,ask);list.append(d)}content.append(list);
- const download=document.createElement('button');download.type='button';download.className='outline';download.textContent='Tải checklist khảo sát (.html)';download.onclick=()=>{const blob=new Blob(['<!doctype html><html lang="vi"><meta charset="utf-8"><title>Mazeasy · Leasing checklist</title><style>body{font:15px Arial;max-width:850px;margin:40px auto;padding:20px;line-height:1.7}article{border-top:1px solid #ddd;margin-top:24px}h2{color:#203d38}</style>'+reportHTML()+'</html>'],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Mazeasy-Leasing-Checklist.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};content.append(download);
+// Maze is a self-guided office visit. Keep observations local to each building.
+(() => {
+  'use strict';
+  const stops = [
+    {id:'arrival', name:'Đường vào tòa nhà', items:[
+      'Đi thử vào giờ nhân viên đến làm. Để ý đoạn phải quay đầu, chỗ ùn xe và điểm đón trả.',
+      'Đi bộ từ trạm xe hoặc điểm xuống xe đến sảnh. Xem lối đi có mái che và đường dốc không.'
+    ]},
+    {id:'parking', name:'Bãi xe', items:[
+      'Bấm giờ từ lúc xếp hàng vào hầm đến khi tới sảnh thang máy.',
+      'Tìm chỗ gửi xe cho khách và bãi thay thế khi hầm đầy. Ghi lại phí gửi xe và giờ đóng cửa.'
+    ]},
+    {id:'lobby', name:'Sảnh và thang máy', items:[
+      'Thử đăng ký như một khách đến gặp đội dự án. Để ý thủ tục nhận thẻ và cách tìm đúng tầng.',
+      'Đếm số lượt thang phải chờ vào giờ cao điểm. Đi tiếp từ thang máy đến cửa văn phòng.'
+    ]},
+    {id:'floor', name:'Không gian làm việc', items:[
+      'Đứng gần cửa kính và khu vực giữa sàn. Để ý độ chói trên màn hình, nhiệt độ và tiếng ồn.',
+      'Đi thử từ chỗ ngồi đến phòng họp và khu vệ sinh. Xem lối đi còn thoáng khi bố trí đủ bàn.'
+    ]},
+    {id:'network', name:'Internet và điện dự phòng', items:[
+      'Nhờ kỹ thuật chỉ điểm cáp quang vào tầng và xác nhận đường truyền dự phòng có đi tuyến riêng.',
+      'Xem vị trí đặt tủ mạng. Đối chiếu các ổ cắm và thiết bị được cấp điện dự phòng khi mất điện.'
+    ]},
+    {id:'exit', name:'Lối thoát hiểm và PCCC', items:[
+      'Từ khu bàn làm việc và phòng họp, nhìn theo biển chỉ dẫn đến cửa thang thoát hiểm. Ghi lại chỗ khó thấy hoặc bị chắn.',
+      'Đối chiếu sơ đồ thoát nạn trên tầng với vị trí dự kiến đặt vách ngăn. Nhờ kỹ thuật xem lại những điểm chưa rõ.'
+    ]},
+    {id:'lunch', name:'Giờ nghỉ trưa', items:[
+      'Thử đi từ bàn làm việc đến quán ăn vào buổi trưa. Tính cả lúc chờ thang, gọi món và quay lại.',
+      'Tìm chỗ nhận đồ giao, hâm nóng thức ăn và ngồi ăn cùng đồng nghiệp.'
+    ]},
+    {id:'afterhours', name:'Khi làm việc muộn', items:[
+      'Đi thử lối ra sau giờ hành chính. Xác nhận thẻ còn dùng được ở sảnh, thang máy và hầm xe.',
+      'Xem lịch chạy điều hòa và phí ngoài giờ. Với phòng máy, kiểm tra khả năng làm mát riêng khi hệ thống chung tắt.'
+    ]}
+  ];
+  const $ = id => document.getElementById(id);
+  const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const total = stops.reduce((sum,s)=>sum+s.items.length,0);
+  let building=null, records={};
+  const context=()=>building?.name || 'Hướng dẫn chung';
+  const key=()=> 'mazeasy-visit-v1-'+(building?.id || 'general');
+  const checked=(stop,i)=>records[stop.id]?.done?.[i]===true;
+  const note=stop=>records[stop.id]?.note || '';
+  const count=()=>stops.reduce((n,s)=>n+s.items.filter((_,i)=>checked(s,i)).length,0);
+  const disclaimer='Dấu tích ghi nhận những gì bạn đã xem. Các thông số kỹ thuật và điều kiện an toàn cần được xác minh riêng.';
 
-}
-function renderReview(){let box=$('guide-proposal');if(!box){const review=$('proposal-review');if(!review)return;box=document.createElement('section');box.id='guide-proposal';box.className='guide-proposal';review.querySelector('.review-checklist')?.before(box)}box.replaceChildren();const h=document.createElement('h3');h.textContent='Leasing checklist';const p=document.createElement('p');p.textContent=topics.filter(answered).length+'/7 chủ đề đã ghi nhận · '+title()+' · Chưa xác minh với tòa nhà';const b=document.createElement('button');b.className='outline';b.type='button';b.textContent='Xem / bổ sung checklist ↗';b.onclick=()=>{index=topics.length;open()};box.append(h,p,b)}
-window.addEventListener('easylease-building-selected',()=>{scope=window.currentBuilding.id;load();renderReview();if(dialog.open)render()});
-['office-sector','warehouse-sector','coworking-sector'].forEach(id=>$(id)?.addEventListener('click',()=>{scope='general';load();renderReview()}));
-load();renderReview();
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='guide-fab';
+  button.innerHTML='<span aria-hidden="true">✳</span> Maze guide';
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-label','Maze guide · Hướng dẫn xem tòa nhà');
+  document.body.append(button);
+  const launch=document.createElement('section');
+  launch.className='guide-intro';
+  launch.innerHTML=`<div><span class="eyebrow">MAZE · OFFICE WALKTHROUGH</span>
+    <h3>Vào tòa nhà, bạn cần để ý gì?</h3>
+    <p>Đi thử một ngày làm việc, từ lúc gửi xe đến khi rời văn phòng sau giờ làm.</p></div>
+    <button type="button" class="outline">Xem hướng dẫn <span aria-hidden="true">↗</span></button>`;
+  document.querySelector('#flow-info>.intake-grid')?.after(launch);
+
+  const dialog=document.createElement('dialog');
+  dialog.id='leasing-guide';
+  dialog.lang='vi';
+  dialog.setAttribute('aria-labelledby','guide-title');
+  dialog.innerHTML=`<div class="guide-head"><div>
+    <div class="guide-kicker">MAZE <span aria-hidden="true">/</span> <span id="guide-context"></span></div>
+    <h2 id="guide-title">Vào tòa nhà, bạn cần để ý gì?</h2>
+    <p>Thử đi theo lộ trình của một nhân viên. Bạn có thể đánh dấu hoặc ghi chú ở bất kỳ mục nào.</p>
+    </div><button type="button" class="guide-close" aria-label="Đóng hướng dẫn" autofocus>×</button></div>
+    <div class="guide-stops"></div>
+    <p class="guide-limit">${disclaimer}</p>
+    <div class="guide-footer">
+      <div><strong id="guide-count" role="status"></strong>
+      <progress aria-label="Tiến độ xem tòa nhà" max="${total}" value="0"></progress>
+      <small id="guide-storage"></small></div>
+      <div class="guide-tools">
+        <button type="button" class="guide-done">Đóng</button>
+        <button type="button" class="guide-download">Tải checklist ↓</button>
+      </div>
+    </div>`;
+  document.body.append(dialog);
+  const review=$('proposal-review')?.querySelector('.review-checklist');
+  const box=document.createElement('section');
+  box.className='guide-proposal';
+  box.id='guide-proposal';
+  box.innerHTML='<h3>Maze · Ghi chú khảo sát tòa nhà</h3><p></p><button type="button" class="outline">Xem hướng dẫn và ghi chú ↗</button>';
+  review?.before(box);
+
+  const memory=new Map();
+  let stored=true;
+  function progress(){
+    const n=count();
+    $('guide-count').textContent='Đã xem '+n+'/'+total+' điểm';
+    dialog.querySelector('progress').value=n;
+    $('guide-storage').textContent=stored?'Tự lưu trong phiên này':'Chỉ giữ khi trang còn mở';
+    box.querySelector('p').textContent=context()+' · '+$('guide-count').textContent;
+  }
+  function save(){
+    memory.set(key(),records);
+    try { sessionStorage.setItem(key(),JSON.stringify(records));stored=true; }
+    catch { stored=false; }
+    progress();
+  }
+  function selectBuilding(b){
+    building=b;
+    stored=true;
+    try { records=memory.get(key()) || JSON.parse(sessionStorage.getItem(key())) || {}; }
+    catch { records=memory.get(key()) || {};stored=false; }
+    $('guide-context').textContent=context();
+    const list=dialog.querySelector('.guide-stops');
+    list.replaceChildren();
+    stops.forEach((stop,n)=>{
+      const card=document.createElement('section');
+      card.className='guide-stop';
+      card.innerHTML=`<h3><span>${String(n+1).padStart(2,'0')}</span>${stop.name}</h3>`;
+      stop.items.forEach((text,i)=>{
+        const label=document.createElement('label'), input=document.createElement('input');
+        input.type='checkbox';
+        input.checked=checked(stop,i);
+        input.onchange=()=>{
+          const entry=records[stop.id]??={};
+          (entry.done??=[])[i]=input.checked;
+          save();
+        };
+        label.append(input,document.createTextNode(text));
+        card.append(label);
+      });
+      const details=document.createElement('details');
+      details.innerHTML='<summary>Ghi chú</summary><textarea rows="3" maxlength="600" placeholder="Điều bạn nhận thấy tại đây…"></textarea>';
+      const area=details.querySelector('textarea');
+      area.setAttribute('aria-label','Ghi chú · '+stop.name);
+      area.value=note(stop);
+      details.open=!!area.value;
+      area.oninput=()=>{
+        (records[stop.id]??={}).note=area.value;
+        save();
+      };
+      card.append(details);
+      list.append(card);
+    });
+    progress();
+  }
+
+  function reportHTML(){
+    const rows=stops.map(stop=>{
+      const items=stop.items.map((text,i)=>'<p>'+(checked(stop,i)?'☑':'☐')+' '+text+'</p>').join('');
+      const notes=note(stop).trim();
+      return '<article><h3>'+stop.name+'</h3>'+items+(notes?'<p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Ghi chú</b> · '+escape(notes)+'</p>':'')+'</article>';
+    }).join('');
+    return '<section lang="vi"><h2>Maze · '+escape(context())+'</h2><p>Đã xem '+count()+'/'+total+' điểm. '+disclaimer+'</p>'+rows+'</section>';
+  }
+  window.leasingGuideHTML=reportHTML;
+  dialog.querySelector('.guide-download').onclick=()=>{
+    const html=`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Mazeasy · Khảo sát tòa nhà</title>
+      <style>body{font:15px/1.55 Arial;color:#173456;max-width:800px;margin:32px auto;padding:0 18px}article{border-top:1px solid #d8e3f2;break-inside:avoid}h3{color:#164fc2}p{margin:10px 0}</style>
+      ${reportHTML()}</html>`;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    a.download='Mazeasy-Visit-'+(building?.id||'Guide')+'.html';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  };
+  function open(){
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  for (const close of dialog.querySelectorAll('.guide-close,.guide-done')) close.onclick=()=>dialog.close();
+  for(const launchButton of [button,launch.querySelector('button'),box.querySelector('button')]) launchButton.onclick=open;
+  window.addEventListener('easylease-building-selected',()=>selectBuilding(window.currentBuilding));
+  for(const id of ['office-sector','warehouse-sector','coworking-sector']) $(id)?.addEventListener('click',()=>selectBuilding(null));
+  selectBuilding(null);
+  if(new URLSearchParams(location.search).get('view')==='maze') open();
 })();
