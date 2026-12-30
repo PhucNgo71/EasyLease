@@ -55,3 +55,41 @@ assert.ok(compare(['dn-phi-long','mett']).includes('Included'));
 for (const ids of [['hallmark'],['mett','mett'],[...pair,'nexus','ab']]) assert.equal(compare(ids),'');
 for (const area of [0,-1,NaN,100001]) assert.equal(compare(pair,area),'');
 console.log('Passed quote comparison checks');
+
+const sample={low:10,high:20,service:2};
+const costs=quote.projectLease(sample,100,10,{growth:10,fitRate:100,contingency:10,fitVat:10});
+assert.equal(costs.fitOut,10648);
+assert.deepEqual(Array.from(costs.years,y=>y[0]),[15840,17160,18612,20209.2,21966.12]);
+assert.equal(costs.three[0],62260);
+assert.equal(costs.five[0],104435.32);
+assert.equal(costs.three[1],10648+1320*(22+24+26.2));
+const flat=quote.projectLease(rates.hallmark,320,0,{growth:0});
+assert.equal(flat.fitOut,356224);
+assert.equal(flat.three[0],17440*36+356224);
+assert.equal(flat.five[1],18720*60+356224);
+assert.equal(quote.projectLease({...sample,service:'included'},100,0,{growth:10,fitRate:0}).three[0],39720);
+assert.ok(trio.includes('3-year total') && trio.includes('5-year total') && trio.includes('$356,224'));
+const custom=quote.comparison(pair.map(id=>BUILDINGS.find(b=>b.id===id)),320,0,26000,
+  {terms:{hallmark:{growth:0,fitRate:0},mett:{growth:0,fitRate:100}},contingency:0});
+assert.ok(custom.includes('$627,840–$673,920'));
+assert.ok(custom.includes('−$31,744') && custom.includes('−$71,680'));
+assert.equal((compare(['dn-viettel','mett']).match(/Not comparable/g)||[]).length,3);
+for (const input of [{growth:-1},{growth:101},{growth:NaN},{fitRate:Infinity},{fitRate:-2},{contingency:41},{fitVat:21}]) {
+  assert.equal(quote.projectLease(sample,100,0,input),null);
+}
+for (const r of Object.values(rates)) {
+  for (const vat of [0,10]) {
+    const p=quote.projectLease(r,320,vat);
+    for (const [i,base] of [r.low,r.high].entries()) {
+      let total=p.fitOut;
+      for (let k=0;k<5;k++) {
+        const fee=typeof r.service==='number'?r.service:0;
+        const expected=320*(base*1.03**k+fee)*(1+vat/100)*12;
+        assert.ok(Math.abs(p.years[k][i]-expected)<.14);
+        total+=p.years[k][i];
+        if (k===2 || k===4) assert.ok(Math.abs(total-(k===2?p.three:p.five)[i])<.001);
+      }
+    }
+  }
+}
+console.log('Passed 3- and 5-year lease projections');

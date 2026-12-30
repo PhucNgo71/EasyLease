@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../dist/warehouse-route.js'),'utf8');
+const {nearest,assessment}=vm.runInNewContext(source+'\nWarehouseRoute',{document:{addEventListener(){}}});
+assert.equal(nearest([28,70,NaN]).names,'Cát Lái');
+assert.equal(nearest([48,90,NaN]).count,2);
+assert.equal(nearest([50,90,20]).names,'Bình Dương');
+assert.equal(nearest([28,28,NaN]).names,'Cát Lái / Cái Mép');
+assert.equal(nearest([NaN,90,-1]),null);
+assert.equal(nearest([90,0,Infinity]),null);
+assert.equal(assessment([]).pending.length,6);
+assert.equal(assessment(['blocked','ok']).issues.length,1);
+assert.equal(assessment(['blocked','ok']).pending.length,4);
+assert.match(assessment(['blocked','ok']).title,/conflict/);
+assert.match(assessment(Array(6).fill('ok')).title,/confirm with carrier/);
+console.log('Passed warehouse access and port distance checks');
