@@ -88,7 +88,7 @@
   const doorLeaf=mk('line',{x1:X(612),y1:Y(262),x2:X(612),y2:Y(290),class:'m-door-leaf'});base.append(doorLeaf);
   function swing(){if(still())return;doorLeaf.animate([{transform:'rotate(0deg)'},{transform:'rotate(72deg)',offset:.25},{transform:'rotate(72deg)',offset:.6},{transform:'rotate(0deg)'}],{duration:1500,easing:'ease-in-out'})}
 
-  // ---------- Người đã ngồi sẵn ở bàn "đã có người", phòng họp ----------
+  // ---------- Người đã ngồi sẵn ở bàn "taken", phòng họp ----------
   const residents=[];
   const seatPerson=id=>{const g=person('p-'+TONES[tone++%4]);sitAt(g,id);g.style.setProperty('--d',(-Math.random()*4).toFixed(2)+'s');residents.push(g)};
   taken.forEach(id=>id[0]==='B'?roomSpots[id].forEach(seatPerson):seatPerson(id));
@@ -168,9 +168,9 @@
 
   // Nút điều khiển
   const bar2=document.createElement('div');bar2.className='cw-motion-bar';
-  bar2.innerHTML='<span>Người trên sơ đồ là minh họa, không phải tình trạng thực tế.</span><button type="button" id="cw-replay">Dựng lại mặt bằng</button><button type="button" id="cw-pause" aria-pressed="false">Tạm dừng chuyển động</button>';
+  bar2.innerHTML='<span>People on the plan are illustrative and do not show actual occupancy.</span><button type="button" id="cw-replay">Rebuild the floor plan</button><button type="button" id="cw-pause" aria-pressed="false">Pause motion</button>';
   box.querySelector('.cw-layout-head').after(bar2);
-  const label=()=>{get('cw-pause').textContent=paused?'Bật chuyển động':'Tạm dừng chuyển động';get('cw-pause').setAttribute('aria-pressed',String(paused));get('cw-replay').disabled=paused};
+  const label=()=>{get('cw-pause').textContent=paused?'Turn motion on':'Pause motion';get('cw-pause').setAttribute('aria-pressed',String(paused));get('cw-replay').disabled=paused};
   get('cw-pause').onclick=()=>{paused=!paused;if(paused)finishMine();else startGuests();label();sync()};
   get('cw-replay').onclick=build;
   if(calmQuery.matches)bar2.querySelectorAll('button').forEach(b=>b.hidden=true);
@@ -192,7 +192,7 @@
     <g class="d-lamp"><path class="d-beam" d="M236 84l-26 45h72z"/><path class="d-lampbody" d="M216 129h20M226 129V92l18-18M236 66l18 16"/></g></g>
   <g class="d-chair"><path class="d-post" d="M510 170v24M488 202l22-8 22 8"/><rect class="d-seat" x="482" y="160" width="54" height="10" rx="5"/><rect class="d-back" x="528" y="96" width="10" height="66" rx="5"/><path class="d-armrest" d="M494 160v-20h26"/><rect class="d-head" x="529" y="74" width="9" height="18" rx="4"/></g></svg><p id="cw-desk-cap" aria-live="polite"></p>`;
   const furnBox=sec.querySelector('.cw-furniture');furnBox.querySelector('legend').after(demo);
-  const CAP={basic:'Basic: bàn cố định 1,2 m, ghế cơ bản, tủ di động. Laptop minh họa, không gồm trong gói.',medium:'Medium: bàn nâng hạ 1 motor, màn hình 24", ghế tầm trung.',advanced:'Nâng cao: bàn nâng hạ 2 motor, màn hình 27" trên tay arm, đèn bàn, kê chân, tủ khóa.'};
+  const CAP={basic:'Basic: 1.2 m fixed desk, basic chair, mobile pedestal. Laptop shown for illustration, not included.',medium:'Medium: single-motor sit-stand desk, 24-inch monitor, mid-range chair.',advanced:'Premium: dual-motor sit-stand desk, 27-inch monitor on an arm, desk lamp, footrest, locker.'};
   function furniture(){
     const f=sec.querySelector('[name=cw-furn]:checked').value;if(demo.dataset.furn===f&&get('cw-desk-cap').textContent)return;
     demo.dataset.furn=f;get('cw-desk-cap').textContent=CAP[f];
@@ -217,8 +217,8 @@
   new MutationObserver(()=>{
     const to=num(total.textContent),from=shown;cancelAnimationFrame(spin);
     if(to===null||from===null||still()||from===to){shown=to;wrap.classList.remove('is-rolling');return}
-    let t0=0;wrap.classList.add('is-rolling');roll.textContent=Math.round(from).toLocaleString('vi-VN')+' ₫';
-    const tick=t=>{t0||=t;const k=Math.min(1,(t-t0)/650),v=from+(to-from)*(1-Math.pow(1-k,3));shown=v;roll.textContent=Math.round(v).toLocaleString('vi-VN')+' ₫';if(k<1)spin=requestAnimationFrame(tick);else{shown=to;wrap.classList.remove('is-rolling')}};
+    let t0=0;wrap.classList.add('is-rolling');roll.textContent=Math.round(from).toLocaleString('en-US')+' ₫';
+    const tick=t=>{t0||=t;const k=Math.min(1,(t-t0)/650),v=from+(to-from)*(1-Math.pow(1-k,3));shown=v;roll.textContent=Math.round(v).toLocaleString('en-US')+' ₫';if(k<1)spin=requestAnimationFrame(tick);else{shown=to;wrap.classList.remove('is-rolling')}};
     spin=requestAnimationFrame(tick);
   }).observe(total,{childList:true,characterData:true,subtree:true});
   let oldRows=[];
