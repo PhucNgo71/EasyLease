@@ -12,7 +12,14 @@ assert.equal(BUILDINGS.length,Object.keys(rates).length);
 let cases=0;
 for (const b of BUILDINGS) {
   const r = rates[b.id];
-  assert.ok(r && r.low>0 && r.high>=r.low && r.url.startsWith('https://'),b.id);
+  assert.ok(r && r.low>0 && r.high>=r.low && r.source,b.id);
+  assert.ok(r.source==='Market reference' ? !r.url : r.url.startsWith('https://'),b.id);
+  assert.doesNotMatch(JSON.stringify(r),/maison\s*office/i);
+  for (const html of [quote.card(b),quote.proposal(b,320,0,26000)]) {
+    assert.ok(html.includes(r.source));
+    assert.equal(html.includes('<a href='),Boolean(r.url));
+    assert.doesNotMatch(html,/maison\s*office|undefined/i);
+  }
   assert.ok(['pending','included'].includes(r.service) || (Number.isFinite(r.service) && r.service>=0), b.id);
   for (const {area} of b.units) {
     assert.ok(area>=100 && area<=5000,b.id+' sample area '+area);
@@ -46,7 +53,10 @@ for (const text of ['320 m² per building','$17,440–$18,720','$15,776–$17,05
   '$21,414.4–$23,014.4','−$1,664','+$4,134.4','$256,972.8–$276,172.8','453,440,000']) {
   assert.ok(trio.includes(text),text);
 }
-assert.equal((trio.match(/target="_blank"/g)||[]).length,3);
+assert.doesNotMatch(trio,/maison\s*office|href=|Price reference|undefined/i);
+const mixed=compare(['hallmark','dn-shb']);
+assert.equal((mixed.match(/target="_blank"/g)||[]).length,1);
+assert.ok(mixed.includes('Market reference') && mixed.includes('Sun Office'));
 assert.ok(compare(pair,450,10).includes('−$2,574'));
 assert.ok(compare(['hallmark','dn-viettel']).includes('Pending · excluded'));
 assert.ok(compare(['dn-viettel','mett']).includes('Not comparable'));

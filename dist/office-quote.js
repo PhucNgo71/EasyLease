@@ -5,7 +5,9 @@ const OfficeQuote = (() => {
   const dollars = n => '$' + fmt(n);
   const range = (pair, money=dollars) => pair[0] === pair[1] ? money(pair[0]) : pair.map(money).join('–');
   const rate = r => range([r.low, r.high]);
-  const source = r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.source} ↗</a>`;
+  const source = r => r.url
+    ? `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.source} ↗</a>`
+    : r.source;
   const fees = r => r.service === 'included' ? 'Service included' :
     r.service === 'pending' ? 'Service charge pending' : '+ ' + dollars(r.service) + ' service';
   const basis = r => r.average ? 'Reported average' : 'Asking rent';
@@ -150,7 +152,7 @@ const OfficeQuote = (() => {
       ${row('Monthly midpoint vs A',gap(c=>c.q.month),'cmp-gap')}
       ${showFX?row('Monthly · VND',({q})=>range(q.month,x=>fmt(Math.round(x*fx)))):''}
       ${[0,1,2,3,4].map(i=>row('Year '+(i+1)+' · lease',({plan})=>range(plan.years[i]),'cmp-year')).join('')}
-      ${row('Price source',({r})=>source(r))}
+      ${cols.some(({r})=>r.url)?row('Price reference',({r})=>source(r)):''}
       </tbody></table>
       ${warning}
       <p><b>Lease assumptions</b> · Year 1 uses the quoted range. Rent increases compound each year from year 2. Separate service charges stay flat. Bundled rates increase in full. Annual rows exclude fit-out.</p>
