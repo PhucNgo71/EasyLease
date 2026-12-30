@@ -45,6 +45,8 @@ function snapshot(b,cv){const keep={ctx,mark,W,H,angle,zoom,world,hit,b:window.c
 function decorate(){document.querySelectorAll('#building-cards .building-card').forEach(card=>{if(card.dataset.gl)return;const b=BUILDINGS.find(v=>v.id===card.dataset.building),ph=card.querySelector('.building-photo');if(!b)return;card.dataset.gl='1';const cv=document.createElement('canvas');cv.width=720;cv.height=560;cv.className='building-model';cv.setAttribute('role','img');cv.setAttribute('aria-label',`Illustrative model of ${b.name}`);ph.prepend(cv);ph.classList.add('has-model');const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();snapshot(b,cv)}},{threshold:.1});io.observe(cv)})}
 window.addEventListener('easylease-shortlist',decorate);decorate();
 const heroCv=document.getElementById('hero-view');function hero(){const b=BUILDINGS.find(v=>v.id===window.heroBuilding),r=heroCv?.getBoundingClientRect();if(!b||!r.width)return;heroCv.width=Math.round(r.width*1.5);heroCv.height=Math.round(r.height*1.5);snapshot(b,heroCv)}window.addEventListener('hero-building',hero);hero();
+// Redraw the fallback when a responsive layout changes, or the office tab becomes visible.
+if(heroCv)new ResizeObserver(hero).observe(heroCv);
 window.buildingShot=()=>{const c=document.createElement('canvas');c.width=720;c.height=560;snapshot(window.currentBuilding,c);return c};
 window.addEventListener('building-change',()=>{build();angle=.58;zoom=1;dirty=true;resize()});
 })();
