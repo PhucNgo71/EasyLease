@@ -89,7 +89,7 @@
   get('office-sector').addEventListener('click',()=>show(false));
   get('warehouse-sector').addEventListener('click',()=>{if(active)show(false)});
   // Header shortcuts khi đang ở Coworking: về form coworking
-  ['planner-nav','landlord-shortcut'].forEach(id=>get(id)?.addEventListener('click',e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();sec.scrollIntoView({behavior:'smooth',block:'start'})},{capture:true}));
+  ['planner-nav'].forEach(id=>get(id)?.addEventListener('click',e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();sec.scrollIntoView({behavior:'smooth',block:'start'})},{capture:true}));
   window.showCoworking=()=>{tab.click();get('flow-info').scrollIntoView({behavior:'smooth',block:'start'})};
   calc();
 })();

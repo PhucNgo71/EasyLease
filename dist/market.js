@@ -81,7 +81,7 @@
   tab.onclick=()=>{get('warehouse-sector').click();show(true)};
   ['office-sector','warehouse-sector','coworking-sector'].forEach(id=>get(id)?.addEventListener('click',()=>{if(active)show(false)}));
   // Nút trên header thuộc luồng văn phòng: rời kênh báo cáo trước rồi để nút chạy như thường
-  document.addEventListener('click',e=>{if(active&&e.target.closest('#planner-nav,#landlord-shortcut,.book'))get('office-sector').click()},{capture:true});
+  document.addEventListener('click',e=>{if(active&&e.target.closest('#planner-nav,.book'))get('office-sector').click()},{capture:true});
   window.showMarket=id=>{if(id)seg=M.segments.find(s=>s.id===id)||seg;build();tab.click();flow.scrollIntoView({behavior:'smooth',block:'start'})};
 
   // Lối vào ngắn từ tab Văn phòng và Kho
