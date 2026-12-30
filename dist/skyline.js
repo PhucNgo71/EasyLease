@@ -4,8 +4,8 @@
   const switchLayout = document.createElement('a');
   switchLayout.href = classic ? location.pathname : '?layout=classic';
   switchLayout.textContent = classic ? 'Skyline layout ↗' : 'Classic layout ↗';
-  document.querySelector('footer .logo').after(switchLayout);
-  if (classic) return;
+  const footer=document.querySelector('footer');
+  if (classic) {footer.querySelector('.logo').after(switchLayout);return;}
   const get = id => document.getElementById(id);
   const flow = get('flow-info');
   const hero = get('hero');
@@ -28,9 +28,39 @@
   const icon = name => `<svg class="sky-icon" aria-hidden="true" viewBox="0 0 24 24">${icons[name]}</svg>`;
   const intro = document.createElement('section');
   intro.className = 'sky-intro';
-  intro.innerHTML = `<div><h1>Find your next<br>workspace<span>.</span></h1>
-    <p>Explore buildings and test your layout.<br>Estimate fit-out costs before you lease.</p></div>
-    <a class="sky-location" href="https://unsplash.com/photos/aSrCiMu5fpQ" target="_blank" rel="noopener" title="Photo by Thompson Le on Unsplash">${icon('pin')}Ho Chi Minh City</a>`;
+  const gallery=[
+    {src:'office-lounge.jpg',caption:'Office interiors',alt:'Sunlit lounge beside glass meeting rooms',credit:'Aalo Lens',photo:'QVVHV24DA_o'},
+    {src:'saigon.jpg',caption:'Ho Chi Minh City',alt:'Ho Chi Minh City skyline across the river',credit:'Thompson Le',photo:'aSrCiMu5fpQ'},
+    {src:'dragon-bridge.jpg',caption:'Da Nang',alt:'Dragon Bridge illuminated at night',credit:'Vincent Yap',photo:'2XxLDEq7YqA'}
+  ];
+  intro.innerHTML = `<div class="sky-gallery" aria-hidden="true"></div>
+    <div class="sky-copy"><div class="sky-kicker">Commercial leasing in Vietnam</div>
+      <h1>Find your next<br><em>workspace.</em></h1>
+      <p>Compare rents, test a floor plan and see what your office will cost over three or five years.</p>
+    </div>
+    <div class="sky-controls" role="group" aria-label="Workspace gallery">
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="Previous photo">${icon('arrow')}</button>
+      <button type="button" aria-label="Next photo">${icon('arrow')}</button>
+    </div>`;
+  let current=0;
+  const photos=intro.querySelector('.sky-gallery');
+  const caption=intro.querySelector('.sky-controls span');
+  function showPhoto(i){
+    current=(i+gallery.length)%gallery.length;
+    const item=gallery[current];
+    const img=document.createElement('img');
+    img.alt=item.alt;
+    img.src=item.src;
+    img.onload=()=>{
+      if(gallery[current]!==item) return;
+      photos.replaceChildren(img);
+      caption.textContent=item.caption;
+      caption.title='Photography by '+item.credit+' on Unsplash';
+    };
+  }
+  showPhoto(0);
+  intro.querySelectorAll('.sky-controls button').forEach((button,i)=>button.onclick=()=>showPhoto(current+(i?1:-1)));
   tabs.before(intro);
   const nav = document.querySelector('.header-links');
   const home = nav.querySelector('.workspace-link');
@@ -45,6 +75,13 @@
   market.textContent = 'Market analysis';
   market.onclick = e => { e.preventDefault(); window.showMarket('office'); };
   const guideButton = document.querySelector('.guide-fab');
+  const compare=document.createElement('button');
+  compare.className='sky-compare';
+  compare.type='button';
+  compare.textContent='Compare costs';
+  compare.onclick=()=>document.querySelector('.cmp-open').click();
+  get('planner-nav').textContent='Test-fit & budget';
+  home.after(compare);
   nav.append(market, guideButton);
   for (const id of ['office','coworking','warehouse']) {
     const tab = get(id+'-sector');
@@ -67,6 +104,17 @@
     label.insertAdjacentHTML('afterbegin', icon(glyph));
     main.append(label);
   }
+  const date=main.querySelector('#brief-date');
+  const dateLabel=date.closest('label');
+  const dateHint=document.createElement('span');
+  dateHint.className='sky-date-hint';
+  dateHint.textContent='Flexible';
+  dateHint.setAttribute('aria-hidden','true');
+  dateLabel.append(dateHint);
+  const syncDate=()=>dateLabel.classList.toggle('is-flexible',!date.value);
+  date.addEventListener('input',syncDate);
+  date.addEventListener('change',syncDate);
+  syncDate();
   const advanced = form.querySelector('.intake-fields');
   advanced.id = 'sky-options';
   advanced.hidden = true;
@@ -90,16 +138,19 @@
   main.append(toggle, submit);
   form.prepend(main);
   const browse = get('browse-buildings');
-  browse.innerHTML = 'View all buildings '+icon('arrow');
+  browse.innerHTML = 'View all '+BUILDINGS.length+' buildings '+icon('arrow');
   const locations = document.createElement('section');
   locations.className = 'sky-areas';
-  locations.innerHTML = '<div class="sky-heading"><h2>Explore by area</h2></div><div class="sky-tiles"></div>';
+  locations.innerHTML = '<div class="sky-heading"><h2>Explore by location</h2></div><div class="sky-tiles"></div>';
   locations.firstElementChild.append(browse);
   for (const [id, title, photo] of [['saigon','District 1','bitexco'],['thu-thiem','Thu Thiem','thu-thiem'],['da-nang','Da Nang','dragon-bridge']]) {
     const tile = document.createElement('button');
-    const count = BUILDINGS.filter(b => b.district === id).length;
+    const group = BUILDINGS.filter(b => b.district === id);
+    const count=group.length;
+    const rates=group.map(b=>OFFICE_RATES[b.id]).filter(r=>r&&!r.average&&r.service!=='pending');
+    const price=rates.length?'From $'+Math.min(...rates.map(r=>r.low))+'/m² per month':'';
     tile.type = 'button';
-    tile.innerHTML = `<img src="${photo}.jpg" alt=""><span><strong>${title}</strong>${count} ${count === 1 ? 'building' : 'buildings'}</span>${icon('diagonal')}`;
+    tile.innerHTML = `<img src="${photo}.jpg" alt=""><span class="sky-tile-caption"><small>${count} ${count===1?'building':'buildings'}</small><strong>${title}</strong>${price}</span>${icon('diagonal')}`;
     tile.onclick = () => {
       const zone = get('brief-zone');
       zone.value = id;
@@ -109,6 +160,7 @@
     };
     locations.lastElementChild.append(tile);
   }
+  locations.insertAdjacentHTML('beforeend','<p class="sky-rate-note">Indicative asking rents. Service charges and VAT may apply. Confirm availability with each building.</p>');
   form.querySelector('.intake-actions').remove();
   const strip = grid.querySelector('.market-strip');
   const guide = flow.querySelector('.guide-intro');
@@ -116,5 +168,21 @@
   flow.append(guide);
   hero.querySelector('.hero-copy').innerHTML = '<span class="hero-kicker">BUILDING PREVIEW</span><h2>Explore in 3D</h2><p>Preview a building, then choose a floor to try a sample office layout. Models are illustrative. Availability and rent need confirmation.</p>';
   hero.querySelector('.hero-line').remove();
+  const cta=compare.cloneNode(false);
+  cta.className='sky-cost-link';
+  cta.innerHTML='Compare lease costs '+icon('arrow');
+  cta.onclick=compare.onclick;
+  hero.querySelector('.hero-copy').append(cta);
+  const footerNav=document.createElement('div');
+  footerNav.className='sky-footer-links';
+  for(const [text,fn] of [['Compare costs',compare.onclick],['Market analysis',()=>market.click()],['Maze Guide',()=>guideButton.click()]]){
+    const link=document.createElement('button');
+    link.type='button';
+    link.textContent=text;
+    link.onclick=fn;
+    footerNav.append(link);
+  }
+  footer.querySelector('.logo').after(footerNav);
+  footer.querySelector('.logo').onclick=e=>{e.preventDefault();home.click();};
   document.body.classList.add('skyline');
 })();

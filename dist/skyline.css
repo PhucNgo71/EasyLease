@@ -1,28 +1,40 @@
 /* Search-first variation at ?layout=skyline
    Photography under the Unsplash License (https://unsplash.com/license)
+   office-lounge.jpg — Aalo Lens https://unsplash.com/photos/QVVHV24DA_o
    saigon.jpg — Thompson Le https://unsplash.com/photos/aSrCiMu5fpQ
    bitexco.jpg — Tat Linh Nguyen https://unsplash.com/photos/ZYMBrPo4XPk
    thu-thiem.jpg — Kate Le https://unsplash.com/photos/TJvH2nqycvE
    dragon-bridge.jpg — Vincent Yap https://unsplash.com/photos/2XxLDEq7YqA
 */
-.skyline{--gutter:max(5.6vw,calc((100vw - 1340px)/2));--blue:#1c5bf4;--ink:#102949;background:white;color:var(--ink);font-family:Arial,sans-serif}
+.skyline{--gutter:max(5.6vw,calc((100vw - 1340px)/2));--blue:#1c5bf4;--ink:#102949;background:white;color:var(--ink);font-family:Jakarta,Arial,sans-serif}
 .skyline main,.skyline>header{max-width:none;padding-inline:var(--gutter)}
 .skyline>header{height:76px;min-height:76px;box-shadow:none;border:0}
 .skyline header .logo span,.skyline .workspace-link:before,.skyline #report-sector{display:none}
 .skyline header .lg{height:32px}
-.skyline .header-links{gap:clamp(20px,3vw,52px)}
+.skyline .header-links{gap:clamp(20px,2.3vw,36px)}
 .skyline .header-links a{font-size:14px;color:#3e5068;font-weight:500}
 .skyline .header-links a:hover,.skyline .header-links .sky-active,.skyline .header-links .workspace-link:not(.sky-inactive){color:var(--blue)}
 .skyline header .book.outline{border-radius:9px;background:var(--blue);border:0;font-size:14px;font-weight:600;gap:18px}
 .skyline .sky-icon{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .skyline .flow-info{position:relative;isolation:isolate}
-.sky-intro{position:relative;height:clamp(338px,28vw,450px);display:flex;align-items:center}
-.sky-intro:before{content:"";position:absolute;inset:0 calc(-1 * var(--gutter)) -100px;z-index:-1;background:linear-gradient(90deg,rgba(6,30,65,.94),rgba(12,50,100,.71) 32%,rgba(20,64,122,.06) 79%),linear-gradient(0deg,#08254e99,transparent 55%),url(saigon.jpg) center 78%/cover no-repeat #1a4479}
-.sky-intro h1{font:600 clamp(62px,5.7vw,94px)/1.01 Arial,sans-serif;letter-spacing:-.056em;color:white;margin:0}
-.sky-intro h1 span{color:#619bff}
-.sky-intro p{font:400 clamp(16px,1.25vw,20px)/1.55 Arial,sans-serif;color:#edf4ff;margin:20px 0 0;max-width:26em;text-wrap:balance}
-.sky-location{position:absolute;bottom:12px;right:0;display:flex;align-items:center;gap:6px;color:white;font-size:13px;text-shadow:0 1px 5px #0d2245;background:#0a264e75;padding:7px 12px;border-radius:22px;backdrop-filter:blur(10px)}
-.sky-location .sky-icon{width:15px;height:17px}
+.sky-intro{position:relative;height:clamp(387px,32vw,520px);display:flex;align-items:center;color:white}
+.sky-gallery{position:absolute;inset:0 calc(-1 * var(--gutter)) -100px;z-index:-1;background:#0b254a;overflow:hidden}
+.sky-gallery img,.sky-gallery:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 54%}
+.sky-gallery img[src="office-lounge.jpg"]{transform:scaleX(-1);object-position:52% 63%}
+.sky-gallery img[src="saigon.jpg"]{object-position:center 75%}
+.sky-gallery:after{content:'';background:linear-gradient(90deg,#061a36ed,#0a2344af 31%,#14263721 72%,#0518330d),linear-gradient(0deg,#04193195,transparent 32%)}
+.sky-copy{margin-top:-12px}
+.sky-kicker{display:flex;align-items:center;gap:13px;color:#eef5ff;font-size:11px;letter-spacing:2.2px;font-weight:650;text-transform:uppercase}
+.sky-kicker:before{content:'';width:33px;height:2px;background:#81afff}
+.sky-intro h1{margin:20px 0 0;font:600 clamp(60px,5.5vw,92px)/1.06 Jakarta,Arial;letter-spacing:-.06em;color:white}
+.sky-intro h1 em{font:italic 1.15em/1 Georgia,'Times New Roman',serif;letter-spacing:-.046em}
+.sky-intro p{font:450 clamp(16px,1.2vw,20px)/1.6 Jakarta,Arial;color:#f0f6ff;margin:19px 0 0;max-width:27em;text-wrap:balance}
+.sky-controls{display:flex;align-items:center;position:absolute;right:0;bottom:-36px;gap:10px;color:white}
+.sky-controls span{font:550 13px Jakarta,Arial;color:white;text-shadow:0 1px 5px #04162f;margin-right:9px}
+.sky-controls button{display:grid;place-items:center;width:42px;height:42px;background:#081f3940;backdrop-filter:blur(9px);color:white;border:1px solid #ffffff98;border-radius:50%;padding:0}
+.sky-controls button:hover{color:#122d55;background:white}
+.sky-controls button:first-of-type svg{transform:rotate(180deg)}
+.skyline .sky-controls svg{width:18px}
 .skyline .sector-switch{background:white;border:none;display:flex;width:fit-content;gap:0;padding:0 12px;border-radius:16px 16px 0 0;overflow:hidden}
 .skyline .sector-switch button{display:flex;align-items:center;gap:8px;padding:19px 20px;font-size:14px;font-weight:500;color:#60708a;white-space:nowrap}
 .skyline .sector-switch .sky-icon{width:18px;height:18px}
@@ -69,7 +81,6 @@
 @media(max-width:1000px){.skyline .header-links .guide-fab{font-size:12px}}
 @media(min-width:761px) and (max-width:860px){.skyline>header{gap:12px}.skyline .header-links{gap:12px}}
 @media(max-width:480px){.skyline .header-links .guide-fab{font-size:11px}}
-@media(max-width:380px){.skyline .header-links .guide-fab{font-size:0}.skyline .header-links .guide-fab span{display:inline;color:var(--blue);font-size:18px}}
 .skyline .flow-info:not(.flow-compact) .flow-rail,.skyline .flow-compact :is(.sky-intro,.sky-areas,.market-strip){display:none}
 .skyline #flow-info:has(#hero:not([data-sector=office]))>.market-strip,.skyline #flow-info:has(#hero:not([data-sector=office])) .sky-intro,.skyline #flow-info:has(#hero:not([data-sector=office])) .sky-areas{display:none}
 .skyline #flow-info:has(#hero:not([data-sector=office])) .sector-switch{width:100%;padding:0;border-bottom:1px solid #dce3ed;border-radius:0}
@@ -97,11 +108,9 @@
   .skyline .header-links{justify-content:space-between;gap:8px}
   .skyline .header-links a:before{display:none}
   .skyline header .book.outline{min-height:38px;padding:10px 13px;gap:10px}
-  .sky-intro{height:300px}
-  .sky-intro:before{background-position:70% 72%;bottom:-145px}
-  .sky-intro h1{font-size:clamp(44px,9vw,62px)}
+  .sky-intro{height:310px}
+  .sky-intro h1{font-size:clamp(43px,10.5vw,62px)}
   .sky-intro p{font-size:15px;max-width:310px;margin-top:14px}
-  .sky-location{display:none}
   .skyline .sector-switch{width:100%;justify-content:space-evenly;padding:0 6px}
   .skyline .sector-switch button{gap:6px;padding:16px 4px;font-size:12px}
   .skyline .sector-switch .sky-icon{width:16px}
@@ -119,8 +128,7 @@
   .sky-heading h2{font-size:25px}
   .sky-heading #browse-buildings{font-size:12px;gap:4px}
   .sky-tiles{grid-template-columns:1fr}
-  .sky-tiles button{aspect-ratio:auto;height:210px;padding:22px}
-  .sky-intro:before{background-image:linear-gradient(90deg,#061e41df,#0c32649e 50%,#18396933),url(saigon.jpg)}
+  .sky-tiles button{aspect-ratio:auto;height:215px;padding:22px}
 }
 @media(max-width:440px){
   .skyline .sky-fields label:nth-child(3){padding-left:12px}
@@ -132,3 +140,131 @@
   .sky-heading #browse-buildings{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.sky-tiles img{transition:none}}
+
+.skyline .header-links .sky-compare,.skyline .header-links .guide-fab,.sky-footer-links button{background:none;border:0;padding:0;color:#334861;white-space:nowrap;min-height:36px}
+.skyline .header-links :is(a,.guide-fab,.sky-compare){font:600 clamp(12px,1.04vw,15px) Jakarta,Arial;white-space:nowrap;letter-spacing:-.2px}
+.skyline .header-links button:hover,.sky-footer-links button:hover{color:var(--blue)}
+.skyline header .book.outline,.skyline .sky-fields .primary{font-family:Jakarta,Arial;letter-spacing:-.2px;border-radius:8px}
+.skyline header .book.outline{font-size:13px}
+.skyline .sector-switch{border-radius:12px 12px 0 0}
+.skyline .sector-switch button{font:600 14px Jakarta,Arial}
+.skyline .sky-fields label{font:550 12px Jakarta,Arial;color:#4b617d}
+.skyline .sky-fields input,.skyline .sky-fields select,.sky-date-hint{font:650 15px/26px Jakarta,Arial}
+.sky-date-hint{display:none;pointer-events:none;color:#102949;position:absolute;bottom:0;left:56px}
+.sky-fields label.is-flexible:not(:focus-within) .sky-date-hint{display:block}
+.skyline .sky-fields .is-flexible:not(:focus-within) input{color:transparent}
+.skyline .sky-fields input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer}
+.skyline #flow-info>.intake-grid{border-radius:0 12px 12px 12px;box-shadow:0 16px 36px #08214512,0 3px 9px #0c275508}
+.sky-areas{margin:clamp(48px,4.6vw,76px) 0}
+.sky-heading h2,.skyline .hero-copy h2,.skyline .guide-intro h3{font:650 clamp(29px,2.5vw,42px)/1.2 Jakarta,Arial;letter-spacing:-.05em}
+.sky-heading #browse-buildings,.sky-cost-link{font:650 14px Jakarta,Arial}
+.sky-tiles button{border-radius:12px;aspect-ratio:1.52}
+.sky-tiles button:after{background:linear-gradient(0deg,#041633eb,transparent 78%)}
+.sky-tiles .sky-tile-caption{font:500 13px/1.5 Jakarta,Arial}
+.sky-tile-caption small{font:600 11px Jakarta,Arial;letter-spacing:1.5px;text-transform:uppercase}
+.sky-tiles strong{font:650 clamp(25px,2.1vw,34px)/1.3 Jakarta,Arial;margin:3px 0 6px;letter-spacing:-.04em}
+.sky-tiles .sky-icon{width:40px;height:40px}
+.sky-rate-note{font:500 12px/1.55 Jakarta,Arial;color:#566983;margin:14px 0 0}
+.skyline #hero[data-sector=office]{border:0;background:#eff5fd}
+.skyline #hero[data-sector=office] .hero-copy{padding:8%;background:#eff5fd}
+.sky-cost-link{pointer-events:auto;display:inline-flex;align-self:flex-start;align-items:center;gap:10px;background:none;border:none;padding:12px 0;margin-top:16px;color:#1451d9}
+.skyline #hero:not([data-sector=office]) .sky-cost-link{display:none}
+.skyline #flow-info>.market-strip{border:1px solid #dce6f3;background:white;padding:18px 24px;border-radius:10px;font:500 13px/1.6 Jakarta,Arial}
+.skyline .guide-intro{background:linear-gradient(95deg,#061f49fa,#08295dcc 42%,#0a234977),url(saigon.jpg) center 68%/cover;color:white;border-radius:13px;padding:clamp(28px,4.5vw,68px);border:0;margin:30px 0 62px}
+.skyline .guide-intro h3{color:white;margin:14px 0}
+.skyline .guide-intro p{color:#edf3ff;max-width:37em;margin:0}
+.skyline .guide-intro .eyebrow{color:#c0dbff;font-size:11px}
+.skyline .guide-intro .outline{background:white;border:0;color:#102949;font:650 13px Jakarta,Arial;border-radius:8px}
+.skyline footer{padding:32px var(--gutter);gap:20px;flex-wrap:wrap}
+.sky-footer-links{display:flex;gap:24px}
+.sky-footer-links button{font:600 12px Jakarta,Arial}
+.skyline footer>span{font:500 11px/1.5 Jakarta,Arial;color:#566983}
+@media(max-width:1100px){
+ .skyline .header-links{gap:16px}
+ .skyline>header{gap:22px}
+ .skyline header .lg{height:26px}
+ .skyline header .book.outline{font-size:12px;padding:12px;gap:8px}
+}
+@media(max-width:1000px){
+ .sky-date-hint{left:38px}
+ .sky-tiles button{aspect-ratio:1.19}
+ .skyline .sky-fields input,.skyline .sky-fields select,.sky-date-hint{font-size:14px}
+}
+@media(min-width:761px) and (max-width:900px){
+ .skyline .header-links{gap:12px}
+ .skyline .header-links :is(a,.guide-fab,.sky-compare){font-size:11px}
+ .skyline>header{gap:10px}
+ .skyline header .lg{height:23px}
+ .skyline header .book.outline{padding:9px;min-height:38px;font-size:11px}
+}
+@media(max-width:760px){
+ .skyline>header{gap:9px}
+ .skyline .header-links{gap:14px;justify-content:space-between}
+ .skyline .header-links :is(a,.guide-fab,.sky-compare){font-size:12px}
+ .skyline .header-links a.workspace-link{display:none}
+ .skyline .header-links:before,.skyline .header-links:after{display:none}
+ .sky-controls{bottom:12px;gap:7px}
+ .sky-controls span{display:none}
+ .sky-controls button{width:32px;height:32px}
+ .sky-controls .sky-icon{width:14px}
+ .sky-gallery{bottom:-136px}
+ .sky-gallery img[src="office-lounge.jpg"]{object-position:31% center}
+ .sky-gallery:after{background:linear-gradient(90deg,#061c38ee,#0b2348a1 52%,#101a2c33),linear-gradient(0deg,#07193577,transparent)}
+ .sky-kicker{font-size:9px;letter-spacing:1.6px;gap:9px}
+ .sky-kicker:before{width:22px}
+ .sky-copy{margin-top:-24px}
+ .sky-intro h1{margin-top:14px}
+ .sky-intro p{max-width:23em;font-size:14px;line-height:1.6;margin-top:13px}
+ .skyline .sector-switch button{font-size:12px}
+ .skyline #flow-info>.intake-grid{border-radius:0 0 12px 12px}
+ .skyline .sky-fields input,.skyline .sky-fields select{font-size:16px}
+ .sky-heading h2{font-size:24px}
+ .sky-heading #browse-buildings{font-size:12px}
+ .skyline .guide-intro{flex-direction:column;align-items:start}
+ .skyline .guide-intro p{font-size:13px}
+ .skyline .guide-intro h3,.skyline .hero-copy h2{font-size:26px}
+ .sky-areas{margin:36px 0}
+ .sky-tiles button{aspect-ratio:auto;width:100%;height:218px}
+ .skyline .guide-intro{background-image:linear-gradient(95deg,#051d45f2,#092f62b8),url(saigon.jpg)}
+ .skyline footer{display:flex;flex-direction:column;align-items:start}
+}
+@media(max-width:520px){
+ .skyline .header-links{gap:5px}
+ .skyline .header-links :is(a,.guide-fab,.sky-compare){font-size:clamp(10px,2.8vw,12px);letter-spacing:-.35px}
+ .sky-heading{align-items:flex-start;flex-direction:column;gap:8px}
+ .sky-heading #browse-buildings{padding:0}
+ .skyline .header-links a#planner-nav{display:inline-flex}
+ .skyline .header-links a.workspace-link{display:none}
+ .skyline .sky-fields input[type=date]{font-size:13px}
+ .skyline .sky-fields label:nth-child(3){padding-left:10px}
+ .sky-date-hint{left:10px}
+ .sky-fields label:nth-child(3) .sky-icon{display:none}
+ .sky-footer-links{gap:13px;flex-wrap:wrap}
+}
+@media(max-width:375px){
+ .skyline .header-links :is(a,.guide-fab,.sky-compare){font-size:10px}
+}
+@media(max-width:350px){
+ .skyline .header-links{display:grid;grid-template-columns:1fr 1fr;gap:0}
+ .skyline .header-links :is(a,.guide-fab,.sky-compare){justify-content:center;font-size:12px}
+}
+@media(min-width:761px) and (max-width:940px){
+ .sky-gallery:after{background:linear-gradient(90deg,#051c3af2,#0c2646b8 40%,#132d490d 84%),linear-gradient(0deg,#06224888,transparent 37%)}
+}
+.skyline .building-cards{gap:clamp(16px,1.7vw,27px);border:0}
+.skyline .building-card{border:1px solid #dfe7f1;background:white;border-radius:14px;padding:0;overflow:hidden}
+.skyline .building-card:hover,.skyline .building-chosen{border-color:#98b8ef;box-shadow:0 8px 30px #173d7c12}
+.skyline .building-card-content{padding:20px}
+.skyline .building-card-content h3{font-family:Jakarta,Arial;font-weight:680;letter-spacing:-.035em;margin-bottom:9px}
+.skyline .building-card-content p{color:#536781;font-size:13px;line-height:1.55;min-height:0}
+.skyline .building-card .building-cert,.skyline .building-card-links{font-size:11px}
+.skyline .building-card-links a{color:#415e84}
+.skyline .building-photo>span,.skyline .building-photo .map-switch,.skyline .building-photo .leed-badge{border-radius:6px}
+.skyline .building-tools button,.skyline .building-search input,.skyline .building-more button,.skyline .building-card-content button{border-radius:8px}
+.skyline .building-card-content button{font:650 13px Jakarta,Arial;border:1px solid #c8dafa;color:#1956d5;background:#f3f7ff}
+.skyline .building-card-content button:hover{background:#205bea;border-color:#205bea;color:white}
+.skyline .building-card .rent-rate{padding:13px 14px;border:0;background:#f3f7fd;border-radius:9px}
+.skyline .building-card .rent-rate strong{font-family:Jakarta,Arial;font-size:21px}
+.skyline .building-card-spec{border-top:0;padding-top:0}
+.skyline .building-tools [aria-pressed=true]{background:#103467;color:white}
+@media(max-width:520px){.skyline .building-card-content{padding:17px}.skyline .building-photo{height:245px}}
