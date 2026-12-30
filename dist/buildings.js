@@ -68,7 +68,7 @@ const CBRE_DN='https://www.cbrevietnam.com/properties/office-for-lease/da-nang/'
 ['shb','SHB Da Nang Building','6 Nguyen Van Linh, Hai Chau, Da Nang',0,null,null,null,null,'An office building near the start of Nguyen Van Linh, on the Han River side.'],
 ['thanh-loi','Thanh Loi Building','3 Le Dinh Ly, Thanh Khe, Da Nang',0,null,null,null,null,'An office building near the junction of Nguyen Van Linh and Le Dinh Ly.']
 ].forEach(([id,name,address,floors,floorplate,ceiling,page,grade,description],i)=>{
-  const levels=floors||[14,16,12,15][i%4],n=levels-4,at=k=>Math.min(levels-1,Math.max(6,5+Math.round(n*k))),full=floorplate?Math.floor(Number(floorplate.replace('.','').replace(',','.'))):700;
+  const levels=floors||[14,16,12,15][i%4],n=levels-4,at=k=>Math.min(levels-1,Math.max(6,5+Math.round(n*k))),full=floorplate?Math.floor(Number(floorplate.replaceAll(',',''))):700;
   BUILDINGS.push({id:'dn-'+id,name,district:'da-nang',city:'da-nang',zone:'Da Nang · '+address.split(',').at(-2).trim(),address,levels,levelsKnown:!!floors,unverified:!page,grade,floorplate,ceiling,cert:null,description,placeApprox:id==='viettel',
     source:page&&CBRE_DN+page,sourceName:page&&'CBRE Vietnam',model:{height:Math.max(76,Math.round(n*9)),width:92+(i*29)%36,depth:68+(i*17)%22,podium:20+(i*5)%9,chamfer:(i%3)*4},
     units:[{floor:at(.15),area:150},{floor:at(.5),area:300},{floor:at(.85),area:full}]});
