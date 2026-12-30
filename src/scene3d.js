@@ -11,9 +11,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>1
 const rng=seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 
 const MODES={
-  day:{label:'Ban ngày',top:'#6fa9d6',hor:'#e6eff4',sun:'#fff1da',sunI:3.1,hemi:1.35,ground:'#8d9a93',lit:0,env:.85,pos:[-260,420,330],exp:1},
-  dusk:{label:'Hoàng hôn',top:'#41588c',hor:'#f5bd92',sun:'#ff9f5c',sunI:2.9,hemi:.55,ground:'#7a6a70',lit:.85,env:.7,pos:[-430,150,260],exp:1.02},
-  night:{label:'Ban đêm',top:'#081427',hor:'#2b4068',sun:'#9dbaf0',sunI:.75,hemi:.42,ground:'#26344d',lit:1.5,env:.3,pos:[240,380,260],exp:1.1}
+  day:{label:'Day',top:'#6fa9d6',hor:'#e6eff4',sun:'#fff1da',sunI:3.1,hemi:1.35,ground:'#8d9a93',lit:0,env:.85,pos:[-260,420,330],exp:1},
+  dusk:{label:'Sunset',top:'#41588c',hor:'#f5bd92',sun:'#ff9f5c',sunI:2.9,hemi:.55,ground:'#7a6a70',lit:.85,env:.7,pos:[-430,150,260],exp:1.02},
+  night:{label:'Night',top:'#081427',hor:'#2b4068',sun:'#9dbaf0',sunI:.75,hemi:.42,ground:'#26344d',lit:1.5,env:.3,pos:[240,380,260],exp:1.1}
 };
 
 // ---------- Kiểu dáng riêng của từng tòa (minh họa) ----------
@@ -303,22 +303,22 @@ function explorer(){
   box.classList.add('scene-gl');renderer.clippingPlanes=[rise];
 
   // Điều khiển
-  const bar=document.createElement('div');bar.className='time-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Thời điểm trong ngày');
+  const bar=document.createElement('div');bar.className='time-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Time of day');
   Object.entries(MODES).forEach(([k,m])=>{const b=document.createElement('button');b.type='button';b.textContent=m.label;b.dataset.time=k;b.setAttribute('aria-pressed',String(k===mode));b.onclick=()=>{setCycle(false);setTime(k)};bar.append(b)});
   const setTime=k=>{mode=k;world?.setMode(k);bar.querySelectorAll('[data-time]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.time===k)))};
-  const day=document.createElement('button');day.type='button';day.title='Chạy từ sáng, hoàng hôn đến đêm';day.className='day-play';day.innerHTML='<i></i><span>Một ngày</span>';const setCycle=v=>{cycle=v?0:-1;day.classList.toggle('is-playing',v);day.lastChild.textContent=v?'Dừng':'Một ngày'};day.onclick=()=>{if(cycle>=0)setCycle(false);else{setTime('day');setCycle(true)}};if(!calm)bar.append(day);
-  const VIEWS={all:'Toàn cảnh',top:'Từ trên cao',street:'Mặt phố',floor:'Theo tầng'},angles=document.createElement('div');angles.className='angle-switch';angles.setAttribute('role','group');angles.setAttribute('aria-label','Góc nhìn');
+  const day=document.createElement('button');day.type='button';day.title='Play from morning through sunset to night';day.className='day-play';day.innerHTML='<i></i><span>Full day</span>';const setCycle=v=>{cycle=v?0:-1;day.classList.toggle('is-playing',v);day.lastChild.textContent=v?'Pause':'Full day'};day.onclick=()=>{if(cycle>=0)setCycle(false);else{setTime('day');setCycle(true)}};if(!calm)bar.append(day);
+  const VIEWS={all:'Overview',top:'From above',street:'Street level',floor:'By floor'},angles=document.createElement('div');angles.className='angle-switch';angles.setAttribute('role','group');angles.setAttribute('aria-label','View angle');
   const setView=(k,turn=true)=>{view=k;goEl={all:HOME.el,top:.86,street:.09,floor:.3}[k];goZoom={all:1,top:1.05,street:1.6,floor:1.75}[k];if(turn&&k!=='floor')goAz=world?.home??HOME.az;spin=0;swing=0;angles.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.angle===k)))},free=()=>{if(view==='free')return;view='free';angles.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'))};
   Object.entries(VIEWS).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.dataset.angle=k;b.textContent=t;b.setAttribute('aria-pressed',String(k==='all'));b.onclick=()=>setView(k);angles.append(b)});
-  const pins=document.createElement('div');pins.className='scene-pins';const tip=document.createElement('div');tip.className='scene-tip';tip.hidden=true;const north=document.createElement('div');north.className='north';north.setAttribute('aria-label','Hướng Bắc');north.innerHTML='<i></i><b>B</b>';box.append(bar,angles,pins,tip,north);
-  box.querySelector('.scene-footer span').innerHTML='<span class="wide">Kéo để xoay · Bấm vào tầng để xem · Tòa nhà minh họa · </span>Đường: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
-  const rotate=document.getElementById('rotate'),setAuto=v=>{auto=v;rotate.textContent=v?'Dừng xoay':'Tự động xoay';rotate.setAttribute('aria-pressed',String(v))};setAuto(!calm);rotate.onclick=()=>{setAuto(!auto);rest=0;spin=0};
+  const pins=document.createElement('div');pins.className='scene-pins';const tip=document.createElement('div');tip.className='scene-tip';tip.hidden=true;const north=document.createElement('div');north.className='north';north.setAttribute('aria-label','North');north.innerHTML='<i></i><b>N</b>';box.append(bar,angles,pins,tip,north);
+  box.querySelector('.scene-footer span').innerHTML='<span class="wide">Drag to rotate · Tap a floor to view it · Illustrative building · </span>Streets: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+  const rotate=document.getElementById('rotate'),setAuto=v=>{auto=v;rotate.textContent=v?'Stop rotation':'Auto-rotate';rotate.setAttribute('aria-pressed',String(v))};setAuto(!calm);rotate.onclick=()=>{setAuto(!auto);rest=0;spin=0};
   const reset=document.getElementById('reset');reset.onclick=()=>setView('all');
-  [['−','Thu nhỏ',.87],['+','Phóng to',1.15]].forEach(([s,l,k])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.className='zoom-btn';b.setAttribute('aria-label',l);b.onclick=()=>{goZoom=clamp(goZoom*k,.7,2.1)};reset.before(b)});
+  [['−','Zoom out',.87],['+','Zoom in',1.15]].forEach(([s,l,k])=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.className='zoom-btn';b.setAttribute('aria-label',l);b.onclick=()=>{goZoom=clamp(goZoom*k,.7,2.1)};reset.before(b)});
 
   function build(){world?.dispose();world=new World(renderer,window.currentBuilding);world.setMode(mode,true);az=world.home??HOME.az;el=.5;zoom=.82;camY=null;setView('all');goAz=null;grow=calm?1:0;swing=calm?0:1;sweep=calm?1:0;rest=0;lastSel=null;makePins()}
   let pinKey='';
-  function makePins(){pins.replaceChildren(...units.map(u=>{const b=document.createElement('button');b.type='button';b.dataset.pin=u.floor;const s=u.status==='leased'?' · Đã thuê':u.status==='reserved'?' · Giữ chỗ':'';b.innerHTML=`<b>Tầng ${u.floor}</b><span>${u.area.toLocaleString('vi-VN')} m² mẫu${s}</span>`;b.onclick=()=>selectFloor(u.floor);return b}));pinKey=JSON.stringify(units.map(u=>[u.floor,u.area,u.status]))}
+  function makePins(){pins.replaceChildren(...units.map(u=>{const b=document.createElement('button');b.type='button';b.dataset.pin=u.floor;const s=u.status==='leased'?' · Leased':u.status==='reserved'?' · On hold':'';b.innerHTML=`<b>Floor ${u.floor}</b><span>${u.area.toLocaleString('en-US')} m² sample${s}</span>`;b.onclick=()=>selectFloor(u.floor);return b}));pinKey=JSON.stringify(units.map(u=>[u.floor,u.area,u.status]))}
   const P=new THREE.Vector3();
   function placePins(){
     if(JSON.stringify(units.map(u=>[u.floor,u.area,u.status]))!==pinKey)makePins();
@@ -354,14 +354,14 @@ function explorer(){
   let drag=false,moved=0,px=0,py=0;const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
   const pick=e=>{if(!world)return null;const r=canvas.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pt,cam);const h=ray.intersectObjects([...world.floors.values(),...(world.drawer.visible?[world.drawer]:[])],true)[0];return h?(h.object.userData.floor??world.sel):null};
   const touches=new Map();let pinch=0,lastMove=0;
-  canvas.tabIndex=0;canvas.setAttribute('aria-label','Mô hình 3D tòa nhà. Kéo hoặc bấm phím mũi tên để xoay, phím + và − để phóng to, thu nhỏ. Chọn tầng ở bảng bên cạnh.');
+  canvas.tabIndex=0;canvas.setAttribute('aria-label','3D building model. Drag or use the arrow keys to rotate, + and − to zoom. Choose a floor from the panel beside it.');
   canvas.addEventListener('keydown',e=>{const k={ArrowLeft:()=>goAz=(goAz??az)-.35,ArrowRight:()=>goAz=(goAz??az)+.35,ArrowUp:()=>goEl=clamp(goEl+.12,.05,1),ArrowDown:()=>goEl=clamp(goEl-.12,.05,1),'+':()=>goZoom=clamp(goZoom*1.15,.7,2.1),'=':()=>goZoom=clamp(goZoom*1.15,.7,2.1),'-':()=>goZoom=clamp(goZoom*.87,.7,2.1)}[e.key];if(!k)return;e.preventDefault();free();k();spin=0;swing=0;rest=4});
   canvas.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);if(touches.size===2){const [p,q]=[...touches.values()];pinch=Math.hypot(p[0]-q[0],p[1]-q[1])/goZoom;moved=99;return}drag=true;moved=0;px=e.clientX;py=e.clientY;spin=0;goAz=null;if(swing>0){az-=Math.pow(swing,2)*.9;swing=0}});
   canvas.addEventListener('pointermove',e=>{
     if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);
     if(touches.size===2){const [p,q]=[...touches.values()];goZoom=clamp(Math.hypot(p[0]-q[0],p[1]-q[1])/pinch,.7,2.1);return}
     if(drag){const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);{const now=performance.now(),h=Math.max(8,now-lastMove);lastMove=now;az-=dx*.007;spin=lerp(spin,clamp(-dx*.007/h*1000,-4,4),.35)}if(e.pointerType==='mouse')goEl=clamp(goEl+dy*.004,.05,1);if(moved>6)free();tip.hidden=true;return}
-    if(e.pointerType!=='mouse')return;const f=pick(e);world?.hover(f);if(f)rest=1.2;canvas.style.cursor=f?'pointer':'grab';tip.hidden=!f;if(f){const r=canvas.getBoundingClientRect();tip.textContent=`Tầng ${f} · ${areaFor(f).toLocaleString('vi-VN')} m² mẫu`;tip.style.transform=`translate(${Math.min(e.clientX-r.left+14,W-170)}px,${e.clientY-r.top-34}px)`}});
+    if(e.pointerType!=='mouse')return;const f=pick(e);world?.hover(f);if(f)rest=1.2;canvas.style.cursor=f?'pointer':'grab';tip.hidden=!f;if(f){const r=canvas.getBoundingClientRect();tip.textContent=`Floor ${f} · ${areaFor(f).toLocaleString('en-US')} m² sample`;tip.style.transform=`translate(${Math.min(e.clientX-r.left+14,W-170)}px,${e.clientY-r.top-34}px)`}});
   const up=e=>{touches.delete(e.pointerId);if(!drag||touches.size)return;drag=false;rest=2.5;if(calm||performance.now()-lastMove>90)spin=0;if(moved<6&&e.type==='pointerup'){const f=pick(e),b=f&&document.querySelector(`[data-floor="${f}"]`);if(b&&!b.disabled)selectFloor(f)}};
   canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('pointerleave',()=>{tip.hidden=true;world?.hover(null)});
   canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();goZoom=clamp(goZoom-e.deltaY*.003,.7,2.1)},{passive:false});
@@ -412,7 +412,7 @@ function cards(){
   function decorate(){
     list.querySelectorAll('.building-card').forEach(card=>{
       if(card.dataset.gl)return;card.dataset.gl='1';const b=BUILDINGS.find(x=>x.id===card.dataset.building),ph=card.querySelector('.building-photo');if(!b)return;
-      const canvas=document.createElement('canvas');canvas.width=TW;canvas.height=TH;canvas.className='building-model';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Mô hình 3D minh họa ${b.name}`);ph.prepend(canvas);ph.classList.add('has-model');
+      const canvas=document.createElement('canvas');canvas.width=TW;canvas.height=TH;canvas.className='building-model';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Illustrative 3D model of ${b.name}`);ph.prepend(canvas);ph.classList.add('has-model');
       const c={b,canvas,ctx:canvas.getContext('2d'),grow:calm||seen.has(b.id)?1:0,turn:0,t:0,speed:0,over:false,done:false};
       if(!calm){card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){c.over=true;wake(c)}});card.addEventListener('pointerleave',()=>c.over=false);if(matchMedia('(hover:none)').matches)new IntersectionObserver(e=>{c.over=e.at(-1).intersectionRatio>.9;if(c.over)wake(c)},{threshold:[.5,.92]}).observe(canvas)}
       let hold=null;canvas.style.cursor='grab';canvas.style.touchAction='pan-y';canvas.addEventListener('pointerdown',e=>{hold=e.clientX;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});canvas.addEventListener('pointermove',e=>{if(hold==null)return;c.turn-=(e.clientX-hold)*.011;hold=e.clientX;c.speed=0;wake(c)});['pointerup','pointercancel'].forEach(k=>canvas.addEventListener(k,()=>{hold=null;canvas.style.cursor='grab'}));c.held=()=>hold!=null;

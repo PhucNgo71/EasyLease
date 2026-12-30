@@ -27,14 +27,14 @@
       document.querySelectorAll('#cards .card').forEach(card=>{
         card.querySelector('.fit-hint')?.remove();
         card.classList.remove('card-fits','card-short');
-        const area=parseFloat((card.querySelector('h3')?.textContent||'').replace(/\./g,'').replace(',','.'));
+        const area=parseFloat((card.querySelector('h3')?.textContent||'').replace(/,/g,''));
         if(!brief||!area)return;
         const r=assess(area,brief);if(!r)return;
         const hint=document.createElement('p');
         hint.className='fit-hint '+(r.fits?'fit-hint-ok':'fit-hint-short');
         hint.textContent=r.fits
-          ?`Đáp ứng brief · ${r.desks}/${r.desired} bàn · ${r.rooms}/${r.needRooms} phòng`
-          :`Chưa đủ cho brief · ${r.desks}/${r.desired} bàn · ${r.rooms}/${r.needRooms} phòng`;
+          ?`Meets the brief · ${r.desks}/${r.desired} desks · ${r.rooms}/${r.needRooms} rooms`
+          :`Too small for the brief · ${r.desks}/${r.desired} desks · ${r.rooms}/${r.needRooms} rooms`;
         card.classList.add(r.fits?'card-fits':'card-short');
         card.querySelector('.card-bottom')?.before(hint);
       });
@@ -48,9 +48,9 @@
     if(!status||!status.classList.contains('fit-warning'))return;
     const box=document.createElement('div');
     box.className='review-fit-warning';box.setAttribute('role','alert');
-    const title=document.createElement('strong');title.textContent='Phương án chưa đáp ứng nhu cầu.';
+    const title=document.createElement('strong');title.textContent='This option does not meet your needs yet.';
     const text=document.createElement('span');
-    text.textContent=` ${status.textContent} Proposal vẫn xuất được để tham khảo; nên quay lại bước Mặt bằng để chọn diện tích lớn hơn hoặc giảm yêu cầu.`;
+    text.textContent=` ${status.textContent} You can still export the proposal for reference; we suggest going back to Floor space to choose a larger area or reduce the requirements.`;
     box.append(title,text);
     cards.before(box);
   }

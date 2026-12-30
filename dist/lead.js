@@ -1,11 +1,11 @@
-// Form chung "Gửi yêu cầu cho Mazeasy" cho văn phòng, coworking và đặt lịch tham quan.
+// Form chung "Send a request to Mazeasy" cho văn phòng, coworking và đặt lịch tham quan.
 // Gửi tới EASYLEASE_CONFIG.leadEndpoint nếu có; luôn lưu một bản trên trình duyệt.
 (()=>{
   const cfg=window.EASYLEASE_CONFIG||{};
   const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else e.setAttribute(k,v)}e.append(...kids);return e};
 
   const dlg=el('dialog',{id:'lead','aria-labelledby':'lead-title'});
-  dlg.innerHTML=`<button class="close" type="button" aria-label="Đóng">×</button><span class="eyebrow">GỬI YÊU CẦU · MAZEASY</span><h2 id="lead-title">Gửi yêu cầu tư vấn.</h2><p id="lead-intro">Mazeasy liên hệ lại để làm rõ nhu cầu và các hạng mục ảnh hưởng giá thuê trước khi làm việc với tòa nhà.</p><div id="lead-context" class="lead-context"></div><form id="lead-form"><div class="form-row"><label>Họ và tên<input name="name" autocomplete="name" required placeholder="Tên của bạn"></label><label>Công ty<input name="company" autocomplete="organization" placeholder="Tùy chọn"></label></div><div class="form-row"><label>Số điện thoại / Zalo<input name="phone" type="tel" autocomplete="tel" required pattern="[0-9 +().-]{8,20}" placeholder="09xx xxx xxx"></label><label>Email công việc<input name="email" type="email" autocomplete="email" placeholder="ban@congty.vn"></label></div><label>Ghi chú thêm<textarea name="note" rows="3" placeholder="Thời gian thuận tiện để liên hệ, câu hỏi về giá thuê…"></textarea></label><label class="lead-consent"><input type="checkbox" name="consent" required> Tôi đồng ý để Mazeasy dùng thông tin này để liên hệ tư vấn.</label><button class="primary" type="submit">Gửi yêu cầu</button></form><div id="lead-result" class="lead-result" hidden role="status"></div>`;
+  dlg.innerHTML=`<button class="close" type="button" aria-label="Close">×</button><span class="eyebrow">SEND A REQUEST · MAZEASY</span><h2 id="lead-title">Request leasing advice.</h2><p id="lead-intro">Mazeasy will contact you to clarify your needs and the items that affect rent before approaching the building.</p><div id="lead-context" class="lead-context"></div><form id="lead-form"><div class="form-row"><label>Full name<input name="name" autocomplete="name" required placeholder="Your name"></label><label>Company<input name="company" autocomplete="organization" placeholder="Optional"></label></div><div class="form-row"><label>Phone / Zalo<input name="phone" type="tel" autocomplete="tel" required pattern="[0-9 +().-]{8,20}" placeholder="09xx xxx xxx"></label><label>Work email<input name="email" type="email" autocomplete="email" placeholder="you@company.com"></label></div><label>Notes<textarea name="note" rows="3" placeholder="Best time to reach you, questions about rent…"></textarea></label><label class="lead-consent"><input type="checkbox" name="consent" required> I agree that Mazeasy may use this information to contact me with advice.</label><button class="primary" type="submit">Send request</button></form><div id="lead-result" class="lead-result" hidden role="status"></div>`;
   document.body.append(dlg);
   const form=dlg.querySelector('#lead-form'),result=dlg.querySelector('#lead-result');
   dlg.querySelector('.close').onclick=()=>dlg.close();
@@ -15,10 +15,10 @@
   let current=null;
   window.openLead=({type,title,intro,lines=[],payload={}})=>{
     current={type,payload,lines};
-    dlg.querySelector('#lead-title').textContent=title||'Gửi yêu cầu tư vấn.';
+    dlg.querySelector('#lead-title').textContent=title||'Request leasing advice.';
     dlg.querySelector('#lead-intro').textContent=intro||defaultIntro;
     const ctx=dlg.querySelector('#lead-context');ctx.replaceChildren();
-    if(lines.length){const ul=el('ul');lines.forEach(l=>ul.append(el('li',{text:l})));ctx.append(el('strong',{text:'Nội dung gửi kèm'}),ul)}
+    if(lines.length){const ul=el('ul');lines.forEach(l=>ul.append(el('li',{text:l})));ctx.append(el('strong',{text:'What will be sent'}),ul)}
     ctx.hidden=!lines.length;
     form.hidden=false;result.hidden=true;
     dlg.showModal();
@@ -40,20 +40,20 @@
     return {rec,status:await post(rec)};
   };
 
-  function contactLine(){const p=[cfg.contactPhone&&`Hotline/Zalo ${cfg.contactPhone}`,cfg.contactEmail&&`email ${cfg.contactEmail}`].filter(Boolean);return p.length?` Bạn cũng có thể liên hệ trực tiếp: ${p.join(' · ')}.`:''}
+  function contactLine(){const p=[cfg.contactPhone&&`Hotline/Zalo ${cfg.contactPhone}`,cfg.contactEmail&&`email ${cfg.contactEmail}`].filter(Boolean);return p.length?` You can also contact us directly: ${p.join(' · ')}.`:''}
 
   form.onsubmit=async e=>{
     e.preventDefault();if(!current)return;
     const data=Object.fromEntries(new FormData(form));delete data.consent;
-    const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Đang gửi…';
+    const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
     const {rec,status}=await sendLead(current.type,data,current.payload,current.lines);
-    btn.disabled=false;btn.textContent='Gửi yêu cầu';
+    btn.disabled=false;btn.textContent='Send request';
     form.hidden=true;result.hidden=false;result.className='lead-result '+(status==='failed'?'lead-failed':'lead-ok');
     result.textContent=status==='sent'
-      ?`Đã gửi yêu cầu ${rec.id}. Mazeasy sẽ liên hệ ${data.name} qua ${data.phone} trong giờ làm việc.`
+      ?`Request sent: ${rec.id}. Mazeasy will contact ${data.name} on ${data.phone} during business hours.`
       :status==='failed'
-      ?`Chưa gửi được do lỗi kết nối. Yêu cầu ${rec.id} đã được lưu trên thiết bị này, vui lòng thử lại sau.${contactLine()}`
-      :`Bản demo: yêu cầu ${rec.id} mới được lưu trên thiết bị này, chưa gửi tới Mazeasy.${contactLine()}`;
+      ?`Could not send because of a connection error. Request ${rec.id} has been saved on this device; please try again later.${contactLine()}`
+      :`Demo version: request ${rec.id} is saved on this device only and has not been sent to Mazeasy.${contactLine()}`;
     if(status!=='failed')form.reset();
   };
 
@@ -63,6 +63,6 @@
     const data=Object.fromEntries(new FormData(booking));
     const where=document.getElementById('booking-space')?.textContent||'';
     const {status}=await sendLead('tham-quan',data,{building:window.currentBuilding?.id,where},[where]);
-    if(status==='sent'){const s=document.getElementById('success');if(s)s.textContent=`Đã gửi yêu cầu tham quan cho ${data.name} vào ${data.time}, ngày ${String(data.date).split('-').reverse().join('/')}. Mazeasy sẽ xác nhận lại với bạn.`}
+    if(status==='sent'){const s=document.getElementById('success');if(s)s.textContent=`Viewing request sent for ${data.name} on ${enDate(data.date)}, ${data.time}. Mazeasy will confirm with you.`}
   });
 })();

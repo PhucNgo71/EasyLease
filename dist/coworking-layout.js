@@ -24,11 +24,11 @@
 
   const taken=new Set(['D10','D13','D16','D20','D25','D28','D31','D36','B2']);
   const planById=new Map([...seats.map(s=>[s.id,s.plan]),...rooms.map(r=>[r.id,'private'])]);
-  const labelOf=id=>id[0]==='B'?`Phòng ${id.slice(1)} (bàn #${rooms.find(r=>r.id===id).desks.join(', #')})`:'#'+id.slice(1);
+  const labelOf=id=>id[0]==='B'?`Room ${id.slice(1)} (desks #${rooms.find(r=>r.id===id).desks.join(', #')})`:'#'+id.slice(1);
 
   // ---- Khung HTML ----
   const box=document.createElement('div');box.className='cw-layout';
-  box.innerHTML=`<div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Sơ đồ mặt bằng coworking"></svg></div><ul class="cw-legend"><li><i class="lg-free"></i>Còn trống</li><li><i class="lg-taken"></i>Đã có người</li><li><i class="lg-sel"></i>Bạn chọn</li><li class="cw-swipe-hint">Vuốt ngang để xem hết sơ đồ</li></ul><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p><div class="cw-layout-head"><h3>Chọn vị trí trên mặt bằng</h3><p>Bấm vào bàn còn trống để chọn, bấm lần nữa để bỏ. Bấm vào khu khác để đổi hình thức thuê. Phòng riêng là cụm 2 bàn có vách ngăn.</p></div>`;
+  box.innerHTML=`<div class="cw-map-scroll"><svg id="cw-map" viewBox="0 0 1000 520" role="group" aria-label="Coworking floor plan"></svg></div><ul class="cw-legend"><li><i class="lg-free"></i>Available</li><li><i class="lg-taken"></i>Taken</li><li><i class="lg-sel"></i>Your choice</li><li class="cw-swipe-hint">Swipe sideways to see the whole plan</li></ul><p id="cw-pick-status" class="cw-pick-status" aria-live="polite"></p><div class="cw-layout-head"><h3>Choose your seats on the plan</h3><p>Tap a free desk to select it, tap again to remove it. Tap another zone to change the seat type. Private rooms are 2-desk clusters with partitions.</p></div>`;
   sec.prepend(box);
   const svg=get('cw-map');
   const mk=(tag,attrs={},text)=>{const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!=null)e.textContent=text;return e};
@@ -41,12 +41,12 @@
   base.append(R(47,75,565,270,'m-wall'));
   base.append(mk('path',{d:`M${X(47)} ${Y(267)}H${X(138)}M${X(150)} ${Y(267)}H${X(284)}M${X(144)} ${Y(267)}V${Y(345)}M${X(284)} ${Y(267)}V${Y(345)}`,class:'m-inwall'}));
   [[372,410],[425,465]].forEach(([a,b])=>base.append(mk('line',{x1:X(a),y1:Y(75),x2:X(b),y2:Y(75),class:'m-window'})));
-  base.append(T(418,70,'CỬA SỔ MỚI','m-note',{'text-anchor':'middle'}));
-  base.append(T(497,70,'LỐI THOÁT HIỂM','m-note',{'text-anchor':'middle'}));
-  base.append(mk('line',{x1:X(612),y1:Y(262),x2:X(612),y2:Y(290),class:'m-door'}),T(607,259,'LỐI VÀO','m-note',{'text-anchor':'end'}));
+  base.append(T(418,70,'NEW WINDOW','m-note',{'text-anchor':'middle'}));
+  base.append(T(497,70,'FIRE EXIT','m-note',{'text-anchor':'middle'}));
+  base.append(mk('line',{x1:X(612),y1:Y(262),x2:X(612),y2:Y(290),class:'m-door'}),T(607,259,'ENTRANCE','m-note',{'text-anchor':'end'}));
   base.append(mk('line',{x1:X(47),y1:Y(120),x2:X(47),y2:Y(150),class:'m-door'}),mk('line',{x1:X(47),y1:Y(310),x2:X(47),y2:Y(340),class:'m-door'}));
   // Lễ tân
-  base.append(mk('path',{d:`M${X(108)} ${Y(82)}L${X(150)} ${Y(124)}L${X(140)} ${Y(132)}L${X(100)} ${Y(92)}Z`,class:'m-furn'}),T(150,106,'Lễ tân','m-label'));
+  base.append(mk('path',{d:`M${X(108)} ${Y(82)}L${X(150)} ${Y(124)}L${X(140)} ${Y(132)}L${X(100)} ${Y(92)}Z`,class:'m-furn'}),T(150,106,'Reception','m-label'));
   // Lounge 1 (giữa trên) & lounge 2 (trái)
   base.append(R(195,108,20,20,'m-furn',{rx:3}),R(225,104,22,22,'m-furn-light'),R(225,140,40,14,'m-furn',{rx:5}),R(270,100,14,44,'m-furn',{rx:5}),
     R(300,108,20,20,'m-furn',{rx:3}),R(335,100,14,44,'m-furn',{rx:5}),R(358,104,24,24,'m-furn-light'),R(392,108,20,20,'m-furn',{rx:3}),R(350,140,40,14,'m-furn',{rx:5}));
@@ -58,22 +58,22 @@
   [[440,105],[440,158]].forEach(([x,y])=>{base.append(C(x,y,8,'m-furn-light'));[[-13,0],[13,0],[0,-13],[0,13]].forEach(([dx,dy])=>base.append(C(x+dx,y+dy,4,'m-chair')))});
   // Quầy pantry + ghế đẩu, bếp, phone booth, WC, thang, phòng kỹ thuật
   base.append(R(484,150,9,100,'m-furn'));for(let i=0;i<7;i++)base.append(C(474,158+i*14,4,'m-chair'));
-  base.append(T(470,262,'Quầy pantry','m-label',{'text-anchor':'middle'}));
-  base.append(R(500,140,55,72,'m-room-amen'),T(527,180,'Bếp','m-label',{'text-anchor':'middle'}));
+  base.append(T(470,262,'Pantry counter','m-label',{'text-anchor':'middle'}));
+  base.append(R(500,140,55,72,'m-room-amen'),T(527,180,'Kitchen','m-label',{'text-anchor':'middle'}));
   base.append(R(513,78,36,32,'m-room-amen'),R(553,78,36,32,'m-room-amen'),T(531,98,'Phone','m-label-s',{'text-anchor':'middle'}),T(571,98,'Phone','m-label-s',{'text-anchor':'middle'}));
   base.append(R(562,148,48,84,'m-room-amen'),T(586,193,'WC','m-label',{'text-anchor':'middle'}));
-  base.append(R(535,238,30,28,'m-room-amen'),mk('path',{d:`M${X(535)} ${Y(238)}L${X(565)} ${Y(266)}M${X(565)} ${Y(238)}L${X(535)} ${Y(266)}`,class:'m-inwall-thin'}),T(550,234,'Thang','m-label-s',{'text-anchor':'middle'}));
-  base.append(R(447,300,36,44,'m-room-amen'),T(465,320,'Điện','m-label-s',{'text-anchor':'middle'}),T(465,331,'mạng','m-label-s',{'text-anchor':'middle'}));
+  base.append(R(535,238,30,28,'m-room-amen'),mk('path',{d:`M${X(535)} ${Y(238)}L${X(565)} ${Y(266)}M${X(565)} ${Y(238)}L${X(535)} ${Y(266)}`,class:'m-inwall-thin'}),T(550,234,'Lift','m-label-s',{'text-anchor':'middle'}));
+  base.append(R(447,300,36,44,'m-room-amen'),T(465,320,'Power','m-label-s',{'text-anchor':'middle'}),T(465,331,'data','m-label-s',{'text-anchor':'middle'}));
   // Phòng họp
   const conf=(x,w,tx,ty,tw,th,n,label)=>{base.append(R(tx,ty,tw,th,'m-furn-light',{rx:4}));const per=n/2;for(let i=0;i<per;i++){const cx=tx+tw*(i+.5)/per;base.append(C(cx,ty-6,4,'m-chair'),C(cx,ty+th+6,4,'m-chair'))}base.append(T(x+w/2,338,label,'m-label',{'text-anchor':'middle'}))};
-  conf(47,97,68,290,58,22,8,'Phòng họp #2 · 8 chỗ');
-  conf(144,140,165,288,100,24,12,'Phòng họp #1 · 12 chỗ');
+  conf(47,97,68,290,58,22,8,'Meeting room #2 · 8 seats');
+  conf(144,140,165,288,100,24,12,'Meeting room #1 · 12 seats');
 
   // ---- Khu chọn được ----
   const zones={hot:mk('g',{class:'m-zone','data-plan':'hot'}),fixed:mk('g',{class:'m-zone','data-plan':'fixed'}),private:mk('g',{class:'m-zone','data-plan':'private'})};
-  zones.hot.append(R(128,183,320,56,'m-area'),T(132,180,'HOT DESK · BÀN MỞ #9–#26','m-zone-label'));
-  zones.fixed.append(R(488,282,122,64,'m-area'),T(490,279,'CHỖ CỐ ĐỊNH #27–#38','m-zone-label'));
-  zones.private.append(T(287,264,'PHÒNG RIÊNG 2 CHỖ · #1–#8','m-zone-label'));
+  zones.hot.append(R(128,183,320,56,'m-area'),T(132,180,'HOT DESK · OPEN DESKS #9–#26','m-zone-label'));
+  zones.fixed.append(R(488,282,122,64,'m-area'),T(490,279,'DEDICATED DESKS #27–#38','m-zone-label'));
+  zones.private.append(T(287,264,'2-SEAT PRIVATE ROOMS · #1–#8','m-zone-label'));
   svg.append(base,zones.hot,zones.fixed,zones.private);
 
   const nodes=new Map();
@@ -82,8 +82,8 @@
     const busy=taken.has(s.id);
     const g=mk('g',{class:'m-seat'+(busy?' is-taken':''),'data-id':s.id});
     g.append(mk('circle',{cx:s.chair[0],cy:s.chair[1],r:6.5,class:'m-seat-chair'}),mk('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:2}),mk('text',{x:s.x+s.w/2,y:s.y+s.h/2+4,'text-anchor':'middle'},'#'+s.num));
-    g.append(mk('title',{},`Bàn #${s.num} · ${busy?'đã có người':'còn trống'}`));
-    if(busy)g.setAttribute('aria-label',`Bàn #${s.num} đã có người`);else focusable(g,`Bàn #${s.num}`);
+    g.append(mk('title',{},`Desk #${s.num} · ${busy?'taken':'available'}`));
+    if(busy)g.setAttribute('aria-label',`Desk #${s.num} taken`);else focusable(g,`Desk #${s.num}`);
     zones[s.plan].append(g);nodes.set(s.id,g);
   });
   rooms.forEach(r=>{
@@ -94,12 +94,12 @@
     g.append(mk('rect',{x:dx,y:Y(280),width:dw,height:S(11),class:'m-room-desk'}),mk('rect',{x:dx,y:Y(320),width:dw,height:S(11),class:'m-room-desk'}),
       mk('circle',{cx:r.x+r.w/2,cy:Y(298),r:6,class:'m-dot'}),mk('circle',{cx:r.x+r.w/2,cy:Y(313),r:6,class:'m-dot'}));
     g.append(mk('text',{x:r.x+r.w/2,y:Y(285.5)+4,'text-anchor':'middle',class:'m-room-num'},'#'+r.desks[0]),mk('text',{x:r.x+r.w/2,y:Y(325.5)+4,'text-anchor':'middle',class:'m-room-num'},'#'+r.desks[1]));
-    g.append(mk('text',{x:r.x+r.w/2,y:Y(341),'text-anchor':'middle',class:'m-room-id'},busy?'Đã thuê':'P'+r.id.slice(1)));
-    g.append(mk('title',{},`Phòng ${r.id.slice(1)} · 2 chỗ (bàn #${r.desks.join(', #')}) · ${busy?'đã thuê':'còn trống'}`));
-    if(!busy)focusable(g,`Phòng ${r.id.slice(1)}, 2 chỗ, bàn #${r.desks.join(' và #')}`);
+    g.append(mk('text',{x:r.x+r.w/2,y:Y(341),'text-anchor':'middle',class:'m-room-id'},busy?'Leased':'P'+r.id.slice(1)));
+    g.append(mk('title',{},`Room ${r.id.slice(1)} · 2 seats (desks #${r.desks.join(', #')}) · ${busy?'leased':'available'}`));
+    if(!busy)focusable(g,`Room ${r.id.slice(1)}, 2 seats, desks #${r.desks.join(' and #')}`);
     zones.private.append(g);nodes.set(r.id,g);
   });
-  svg.append(mk('text',{x:500,y:Y(345)+26,'text-anchor':'middle',class:'m-caption'},'76\'-6" × 38\'-7" (≈ 23,3 × 11,8 m) · 38 bàn · 2 phòng họp · 2 khu lounge'));
+  svg.append(mk('text',{x:500,y:Y(345)+26,'text-anchor':'middle',class:'m-caption'},'76\'-6" × 38\'-7" (≈ 23.3 × 11.8 m) · 38 desks · 2 meeting rooms · 2 lounge areas'));
 
   // ---- Trạng thái chọn ----
   const sel=new Set();
@@ -120,11 +120,11 @@
     Object.entries(zones).forEach(([k,z])=>z.classList.toggle('is-inactive',k!==p));
     nodes.forEach((g,id)=>{const on=sel.has(id);g.classList.toggle('is-selected',on);if(g.hasAttribute('aria-pressed'))g.setAttribute('aria-pressed',on)});
     const st=get('cw-pick-status');const want=Math.round(+seatsInput.value)||0;
-    if(!sel.size){st.className='cw-pick-status';st.textContent=p==='private'?'Chưa chọn phòng. Bấm vào một cụm 2 bàn còn trống ở khu Phòng riêng.':'Chưa chọn vị trí. Bạn có thể bấm chọn bàn trên sơ đồ, hoặc để Mazeasy xếp chỗ theo số chỗ đã nhập.';return}
+    if(!sel.size){st.className='cw-pick-status';st.textContent=p==='private'?'No room selected. Tap a free 2-desk cluster in the Private rooms zone.':'No seats selected. Pick desks on the plan, or let Mazeasy assign seats for the number you entered.';return}
     const ids=[...sel].sort(byNum),cap=p==='private'?sel.size*2:sel.size,diff=want-cap;
-    const what=p==='private'?`${sel.size} phòng (${cap} chỗ): ${ids.map(labelOf).join(', ')}`:`${sel.size} bàn: ${ids.map(labelOf).join(', ')}`;
+    const what=p==='private'?`${pl(sel.size,'room')} (${pl(cap,'seat')}): ${ids.map(labelOf).join(', ')}`:`${pl(sel.size,'desk')}: ${ids.map(labelOf).join(', ')}`;
     st.className='cw-pick-status '+(diff===0?'is-ok':'is-warn');
-    st.textContent=`Đã chọn ${what}.`+(diff>0?` Bạn nhập ${want} chỗ, Mazeasy sẽ xếp thêm ${diff} chỗ gần các vị trí này.`:diff<0?` Số chỗ đang nhập (${want}) ít hơn số chỗ đã chọn.`:'');
+    st.textContent=`Selected: ${what}.`+(diff>0?` You entered ${pl(want,'seat')}; Mazeasy will assign ${diff} more near these.`:diff<0?` The number of seats entered (${want}) is lower than the number selected.`:'');
   }
   const announce=()=>window.dispatchEvent(new CustomEvent('cw-map-change',{detail:{ids:[...sel],plan:currentPlan()}}));
   function toggle(id){
@@ -142,7 +142,7 @@
   window.cwSelection=()=>{
     if(!sel.size)return null;
     const p=currentPlan(),ids=[...sel].sort(byNum);
-    return {plan:p,ids,text:p==='private'?ids.map(labelOf).join('; '):`Bàn: ${ids.map(labelOf).join(', ')}`};
+    return {plan:p,ids,text:p==='private'?ids.map(labelOf).join('; '):`Desks: ${ids.map(labelOf).join(', ')}`};
   };
   // Cho lớp chuyển động (coworking-motion.js)
   window.cwMap={svg,box,X,Y,S,mk,base,zones,nodes,seats,rooms,taken};
