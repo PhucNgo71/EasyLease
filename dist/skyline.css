@@ -1,0 +1,134 @@
+/* Search-first variation at ?layout=skyline
+   Photography under the Unsplash License (https://unsplash.com/license)
+   saigon.jpg — Thompson Le https://unsplash.com/photos/aSrCiMu5fpQ
+   bitexco.jpg — Tat Linh Nguyen https://unsplash.com/photos/ZYMBrPo4XPk
+   thu-thiem.jpg — Kate Le https://unsplash.com/photos/TJvH2nqycvE
+   dragon-bridge.jpg — Vincent Yap https://unsplash.com/photos/2XxLDEq7YqA
+*/
+.skyline{--gutter:max(5.6vw,calc((100vw - 1340px)/2));--blue:#1c5bf4;--ink:#102949;background:white;color:var(--ink);font-family:Arial,sans-serif}
+.skyline main,.skyline>header{max-width:none;padding-inline:var(--gutter)}
+.skyline>header{height:76px;min-height:76px;box-shadow:none;border:0}
+.skyline header .logo span,.skyline .workspace-link:before,.skyline #report-sector{display:none}
+.skyline header .lg{height:32px}
+.skyline .header-links{gap:clamp(20px,3vw,52px)}
+.skyline .header-links a{font-size:14px;color:#3e5068;font-weight:500}
+.skyline .header-links a:hover,.skyline .header-links .sky-active,.skyline .header-links .workspace-link:not(.sky-inactive){color:var(--blue)}
+.skyline header .book.outline{border-radius:9px;background:var(--blue);border:0;font-size:14px;font-weight:600;gap:18px}
+.skyline .sky-icon{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.skyline .flow-info{position:relative;isolation:isolate}
+.sky-intro{position:relative;height:clamp(338px,28vw,450px);display:flex;align-items:center}
+.sky-intro:before{content:"";position:absolute;inset:0 calc(-1 * var(--gutter)) -100px;z-index:-1;background:linear-gradient(90deg,rgba(6,30,65,.94),rgba(12,50,100,.71) 32%,rgba(20,64,122,.06) 79%),linear-gradient(0deg,#08254e99,transparent 55%),url(saigon.jpg) center 78%/cover no-repeat #1a4479}
+.sky-intro h1{font:600 clamp(62px,5.7vw,94px)/1.01 Arial,sans-serif;letter-spacing:-.056em;color:white;margin:0}
+.sky-intro h1 span{color:#619bff}
+.sky-intro p{font:400 clamp(16px,1.25vw,20px)/1.55 Arial,sans-serif;color:#edf4ff;margin:20px 0 0;max-width:26em;text-wrap:balance}
+.sky-location{position:absolute;bottom:12px;right:0;display:flex;align-items:center;gap:6px;color:white;font-size:13px;text-shadow:0 1px 5px #0d2245;background:#0a264e75;padding:7px 12px;border-radius:22px;backdrop-filter:blur(10px)}
+.sky-location .sky-icon{width:15px;height:17px}
+.skyline .sector-switch{background:white;border:none;display:flex;width:fit-content;gap:0;padding:0 12px;border-radius:16px 16px 0 0;overflow:hidden}
+.skyline .sector-switch button{display:flex;align-items:center;gap:8px;padding:19px 20px;font-size:14px;font-weight:500;color:#60708a;white-space:nowrap}
+.skyline .sector-switch .sky-icon{width:18px;height:18px}
+.skyline .sector-switch button:hover,.skyline .sector-switch .sector-active{color:var(--blue)}
+.skyline .sector-switch .sector-active{font-weight:600;box-shadow:inset 0 -3px var(--blue)!important}
+.skyline #flow-info>.intake-grid{display:block;margin:0;padding:0;background:white;border:1px solid #e3e9f1;border-radius:0 16px 16px 16px;box-shadow:0 10px 30px #06275715}
+.skyline #flow-info>.intake-grid>.intake-intro{display:none}
+.skyline #intake-form{margin:0;padding:0;background:none;border:0;box-shadow:none}
+.sky-fields{display:grid;grid-template-columns:1.3fr 1fr 1.18fr auto auto;align-items:center;gap:14px;padding:21px 24px}
+.skyline .sky-fields label{position:relative;display:block;color:#546884;font-size:13px;line-height:1.4;margin:0;padding:0 16px 0 56px;min-width:0;border-left:1px solid #dfe6ef}
+.skyline .sky-fields label:first-child{border:0;padding-left:40px}
+.sky-fields label .sky-icon{color:var(--blue);position:absolute;left:21px;top:11px;width:23px;height:23px}
+.sky-fields label:first-child .sky-icon{left:4px}
+.skyline .sky-fields input,.skyline .sky-fields select{display:block;background:white;color:var(--ink);border:0;padding:0;margin:4px 0 0;border-radius:0;width:100%;min-width:0;min-height:26px;height:26px;font:600 16px Arial,sans-serif;box-shadow:none;text-overflow:ellipsis;appearance:auto}
+.skyline .sky-fields button{display:inline-flex;align-items:center;justify-content:center;gap:11px;height:56px;border-radius:10px;margin:0}
+.skyline .sky-fields .primary{background:var(--blue);font:600 16px Arial,sans-serif;color:white;padding:0 clamp(24px,3.2vw,64px);border:none;box-shadow:none}
+.skyline header .book.outline:hover,.skyline .sky-fields .primary:hover{background:#1145c3}
+.sky-toggle{width:54px;border:1px solid #dce3ed;color:var(--ink);background:white}
+.sky-toggle[aria-expanded=true],.sky-toggle:hover{background:var(--blue-light);color:var(--blue)}
+.skyline #sky-options{padding:24px 0 0;margin:0 24px;border-top:1px solid var(--line)}
+.skyline #intake-form .helper{margin:0 24px 22px}
+.skyline :focus-visible{outline:3px solid #4c8fff;outline-offset:3px}
+.sky-areas{margin:54px 0 66px}
+.sky-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px}
+.sky-heading h2{margin:0;font:600 clamp(30px,2.5vw,44px)/1.1 Arial,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+.sky-heading #browse-buildings{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--blue);background:transparent;border:0;padding:10px 0}
+.sky-heading #browse-buildings:hover{text-decoration:underline}
+.sky-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sky-tiles button{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;border:none;text-align:left;padding:25px;aspect-ratio:1.65;border-radius:15px;box-shadow:none;color:white;background:#123260}
+.sky-tiles img,.sky-tiles button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .4s ease}
+.sky-tiles button:after{content:"";z-index:-1;background:linear-gradient(0deg,#031935e8,transparent 70%)}
+.sky-tiles span{font-size:13px;color:#e4eeff}
+.sky-tiles strong{display:block;margin-bottom:5px;font-size:clamp(24px,2vw,36px);letter-spacing:-.035em;color:white}
+.sky-tiles .sky-icon{border-radius:50%;width:38px;height:38px;padding:9px;align-self:end;background:#ffffff24;border:1px solid #ffffff8c}
+.sky-tiles button:hover img{transform:scale(1.05)}
+.sky-tiles button:hover .sky-icon{background:white;color:var(--blue)}
+.skyline #hero[data-sector=office]{border-radius:16px}
+.skyline #hero[data-sector=office] .hero-copy{justify-content:center;padding:6%;background:#f1f6fc}
+.skyline .hero-copy h2{font-size:clamp(36px,3.3vw,55px);letter-spacing:-.05em;margin-top:16px}
+.skyline .hero-card,.skyline #hero-open,.skyline .hero-nav{border-radius:9px}
+.skyline .header-links .guide-fab{position:static;padding:0;min-height:36px;box-shadow:none;border:0;background:none;color:#3e5068;font:500 14px Arial,sans-serif;white-space:nowrap}
+.skyline .guide-fab span{display:none}
+.skyline .guide-fab:hover{color:var(--blue)}
+@media(max-width:1000px){.skyline .header-links .guide-fab{font-size:12px}}
+@media(min-width:761px) and (max-width:860px){.skyline>header{gap:12px}.skyline .header-links{gap:12px}}
+@media(max-width:480px){.skyline .header-links .guide-fab{font-size:11px}}
+@media(max-width:380px){.skyline .header-links .guide-fab{font-size:0}.skyline .header-links .guide-fab span{display:inline;color:var(--blue);font-size:18px}}
+.skyline .flow-info:not(.flow-compact) .flow-rail,.skyline .flow-compact :is(.sky-intro,.sky-areas,.market-strip){display:none}
+.skyline #flow-info:has(#hero:not([data-sector=office]))>.market-strip,.skyline #flow-info:has(#hero:not([data-sector=office])) .sky-intro,.skyline #flow-info:has(#hero:not([data-sector=office])) .sky-areas{display:none}
+.skyline #flow-info:has(#hero:not([data-sector=office])) .sector-switch{width:100%;padding:0;border-bottom:1px solid #dce3ed;border-radius:0}
+.skyline #flow-info>.market-strip{margin:30px 0}
+.skyline [hidden]{display:none!important}
+@media(max-width:1000px){
+  .skyline{--gutter:4vw}
+  .skyline .header-links{gap:16px}
+  .skyline .header-links a,.skyline header .book.outline{font-size:12px}
+  .skyline header .lg{height:27px}
+  .sky-fields{gap:10px;padding:18px}
+  .skyline .sky-fields label{padding:0 6px 0 38px}
+  .sky-fields label .sky-icon{left:10px;width:19px}
+  .skyline .sky-fields label:first-child{padding-left:28px}
+  .skyline .sky-fields input,.skyline .sky-fields select{font-size:14px}
+  .skyline .sky-fields button{height:48px}
+  .skyline .sky-fields .primary{padding:0 18px;font-size:14px}
+  .sky-toggle{width:46px}
+  .sky-tiles{gap:14px}
+  .sky-tiles button{padding:18px;aspect-ratio:1.32}
+}
+@media(max-width:760px){
+  .skyline{--gutter:5vw}
+  .skyline>header{height:auto;min-height:0;padding-block:14px 6px;gap:9px}
+  .skyline .header-links{justify-content:space-between;gap:8px}
+  .skyline .header-links a:before{display:none}
+  .skyline header .book.outline{min-height:38px;padding:10px 13px;gap:10px}
+  .sky-intro{height:300px}
+  .sky-intro:before{background-position:70% 72%;bottom:-145px}
+  .sky-intro h1{font-size:clamp(44px,9vw,62px)}
+  .sky-intro p{font-size:15px;max-width:310px;margin-top:14px}
+  .sky-location{display:none}
+  .skyline .sector-switch{width:100%;justify-content:space-evenly;padding:0 6px}
+  .skyline .sector-switch button{gap:6px;padding:16px 4px;font-size:12px}
+  .skyline .sector-switch .sky-icon{width:16px}
+  .skyline #flow-info>.intake-grid{border-radius:0 0 15px 15px}
+  .sky-fields{grid-template-columns:48px 1fr 1fr 1fr;gap:14px 10px;padding:16px}
+  .skyline .sky-fields label:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding:0 0 12px 30px}
+  .skyline .sky-fields label:nth-child(2){grid-column:1/3;border:0;padding:0 0 0 30px}
+  .skyline .sky-fields label:nth-child(2) .sky-icon{left:4px}
+  .skyline .sky-fields label:nth-child(3){grid-column:3/5;padding-right:0}
+  .skyline .sky-fields .primary{grid-column:2/-1}
+  .skyline .sky-fields input,.skyline .sky-fields select{font-size:16px}
+  .skyline #intake-form #sky-options{grid-template-columns:1fr;margin:0 16px}
+  .sky-areas{margin:35px 0}
+  .sky-heading{margin-bottom:14px}
+  .sky-heading h2{font-size:25px}
+  .sky-heading #browse-buildings{font-size:12px;gap:4px}
+  .sky-tiles{grid-template-columns:1fr}
+  .sky-tiles button{aspect-ratio:auto;height:210px;padding:22px}
+  .sky-intro:before{background-image:linear-gradient(90deg,#061e41df,#0c32649e 50%,#18396933),url(saigon.jpg)}
+}
+@media(max-width:440px){
+  .skyline .sky-fields label:nth-child(3){padding-left:12px}
+  .sky-fields label:nth-child(3) .sky-icon,.skyline .sector-switch .sky-icon{display:none}
+  .skyline .header-links a{font-size:11px}
+  .skyline header .lg{height:24px}
+  .skyline .sky-fields input[type=date]{font-size:14px}
+  .sky-heading h2{font-size:22px}
+  .sky-heading #browse-buildings{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.sky-tiles img{transition:none}}
