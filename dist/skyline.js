@@ -1,6 +1,11 @@
-// Optional search-first homepage. Reuse the original form and journey events.
+// Default search-first homepage. Reuse the original form and journey events.
 (() => {
-  if (new URLSearchParams(location.search).get('layout') !== 'skyline') return;
+  const classic = document.documentElement.dataset.layout === 'classic';
+  const switchLayout = document.createElement('a');
+  switchLayout.href = classic ? location.pathname : '?layout=classic';
+  switchLayout.textContent = classic ? 'Skyline layout ↗' : 'Classic layout ↗';
+  document.querySelector('footer .logo').after(switchLayout);
+  if (classic) return;
   const get = id => document.getElementById(id);
   const flow = get('flow-info');
   const hero = get('hero');
@@ -111,9 +116,5 @@
   flow.append(guide);
   hero.querySelector('.hero-copy').innerHTML = '<span class="hero-kicker">BUILDING PREVIEW</span><h2>Explore in 3D</h2><p>Preview a building, then choose a floor to try a sample office layout. Models are illustrative. Availability and rent need confirmation.</p>';
   hero.querySelector('.hero-line').remove();
-  const original = document.createElement('a');
-  original.href = location.pathname;
-  original.textContent = 'Classic layout ↗';
-  document.querySelector('footer').append(original);
   document.body.classList.add('skyline');
 })();

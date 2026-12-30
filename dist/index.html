@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mazeasy | Office, coworking and warehouse leasing</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="corporate.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="features.css"><link rel="stylesheet" href="coworking-motion.css"><link rel="stylesheet" href="building.css"><link rel="stylesheet" href="grade.css"><link rel="stylesheet" href="visual.css"><link rel="stylesheet" href="coworking-places.css"><link rel="stylesheet" href="market.css"><link rel="stylesheet" href="leed.css"><link rel="stylesheet" href="modern.css"><link rel="stylesheet" href="header.css"><link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="space-cards.css"><link rel="stylesheet" href="leasing-guide.css"><script>
-if (new URLSearchParams(location.search).get('layout') === 'skyline') {
+document.documentElement.dataset.layout = new URLSearchParams(location.search).get('layout') === 'classic' ? 'classic' : 'skyline';
+if (document.documentElement.dataset.layout === 'skyline') {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = 'skyline.css';
