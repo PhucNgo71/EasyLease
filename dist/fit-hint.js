@@ -15,7 +15,7 @@
   }
 
   function assess(area,brief){
-    try{if(!window.assessFit)return null;const p=window.assessFit(area,brief);return {fits:p.complete,desks:p.desks.length,desired:p.desired,rooms:p.rooms.length,needRooms:brief.meet+brief.office+brief.focus}}
+    try{if(!window.assessFit)return null;const p=window.assessFit(area,brief);return {fits:p.complete,desks:p.desks.length,desired:p.desired,rooms:p.rooms.length,needRooms:brief.meet+brief.office+brief.focus,svg:p.svg}}
     catch{return null}
   }
 
@@ -30,6 +30,24 @@
         const area=parseFloat((card.querySelector('h3')?.textContent||'').replace(/,/g,''));
         if(!brief||!area)return;
         const r=assess(area,brief);if(!r)return;
+        const preview=card.querySelector('.mini-plan');
+        if(preview){
+          const unit=card.querySelector('.card-top span')?.textContent.split(' · ')[0]||'Sample floor';
+          const key='card-hatch-'+Array.from(card.parentElement.children).indexOf(card);
+          preview.replaceChildren();preview.classList.add('live-plan');preview.removeAttribute('aria-label');
+          const open=document.createElement('button');open.type='button';open.className='plan-preview-button';
+          open.setAttribute('aria-label',`Preview ${unit.toLowerCase()}, ${area.toLocaleString('en-US')} square metres`);
+          open.innerHTML=r.svg.replaceAll('id="hatch"',`id="${key}"`).replaceAll('url(#hatch)',`url(#${key})`);
+          open.querySelector('svg')?.setAttribute('aria-hidden','true');
+          open.onclick=()=>card.querySelector('.card-bottom button')?.click();
+          open.disabled=!!card.querySelector('.card-bottom button')?.disabled;
+          const badge=document.createElement('span');badge.className='plan-preview-label';badge.textContent=unit+' / SAMPLE TEST-FIT';
+          const view=document.createElement('span');view.className='plan-preview-arrow';view.textContent='↗';view.setAttribute('aria-hidden','true');
+          open.append(badge,view);preview.append(open);
+          const numbers=document.createElement('div');numbers.className='space-at-a-glance';
+          for(const [value,label]of [[r.desks,'desks placed'],[r.rooms,'rooms placed'],[r.fits?'Fits brief':'Review size','preliminary fit']]){const item=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=value;s.textContent=label;item.append(b,s);numbers.append(item)}
+          card.querySelector('.space-at-a-glance')?.remove();card.querySelector('h3')?.after(numbers);
+        }
         const hint=document.createElement('p');
         hint.className='fit-hint '+(r.fits?'fit-hint-ok':'fit-hint-short');
         hint.textContent=r.fits

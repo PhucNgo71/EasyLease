@@ -80,3 +80,6 @@ Không đưa `.env`, `.env.local` hoặc cấu hình Sites nội bộ lên GitHu
 
 - `src/streets.js`: mạng đường quanh từng cụm tòa nhà, số hóa gần đúng từ OpenStreetMap (© OpenStreetMap contributors, ODbL). Phải giữ dòng ghi nguồn trong cảnh 3D.
 - `dist/grade.js`: hạng hoàn thiện A / A- / B+ / B- / C cho Test-fit và Budget. Hệ số và mô tả từng hạng nằm ở đầu file, là giả định cần chỉnh theo báo giá thật.
+# Leasing guide
+
+The guided checklist covers fire safety documentation, HVAC, peak occupancy and growth, parking, lunch, commuting and renewal. Answers stay in sessionStorage, scoped to each selected building. General operational needs carry forward to a newly selected building; fire safety document status is kept separate. Answers remain unverified customer statements. The checklist is included in exported proposals and can also be downloaded independently. No model, API key, external request or paid AI service is used.
