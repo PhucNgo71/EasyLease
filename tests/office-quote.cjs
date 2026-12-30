@@ -37,3 +37,21 @@ assert.equal(quote.calculate(rates['dn-indochina'],300).month[0],6600);
 assert.equal(quote.calculate(rates['dn-viettel'],300).service,null);
 assert.equal(quote.calculate(rates.hallmark,0),null);
 console.log('Passed', cases, 'quote scenarios for', BUILDINGS.length, 'buildings');
+
+const compare = (ids,area=320,vat=0) => quote.comparison(
+  ids.map(id=>BUILDINGS.find(b=>b.id===id)),area,vat,26000);
+const pair=['hallmark','mett'];
+const trio=compare([...pair,'nexus']);
+for (const text of ['320 m² per building','$17,440–$18,720','$15,776–$17,056',
+  '$21,414.4–$23,014.4','−$1,664','+$4,134.4','$256,972.8–$276,172.8','453,440,000']) {
+  assert.ok(trio.includes(text),text);
+}
+assert.equal((trio.match(/target="_blank"/g)||[]).length,3);
+assert.ok(compare(pair,450,10).includes('−$2,574'));
+assert.ok(compare(['hallmark','dn-viettel']).includes('Pending · excluded'));
+assert.ok(compare(['dn-viettel','mett']).includes('Not comparable'));
+assert.ok(compare(['dn-indochina','mett']).includes('Not comparable'));
+assert.ok(compare(['dn-phi-long','mett']).includes('Included'));
+for (const ids of [['hallmark'],['mett','mett'],[...pair,'nexus','ab']]) assert.equal(compare(ids),'');
+for (const area of [0,-1,NaN,100001]) assert.equal(compare(pair,area),'');
+console.log('Passed quote comparison checks');

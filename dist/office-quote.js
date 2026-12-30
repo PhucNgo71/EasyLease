@@ -91,6 +91,169 @@ const OfficeQuote = (() => {
     chosen = {b,area,floor};
     updateWorkspace();
   }
+  // Shared with the standalone comparison. Never rank a partial price or
+  // compare an asking range with a reported average as if they were alike.
+  function comparison(buildings,area,vat,fx) {
+    if (![2,3].includes(buildings.length) || new Set(buildings.map(b=>b.id)).size!==buildings.length ||
+        !Number.isFinite(area) || area<1 || area>100000 || ![0,10].includes(vat)) return '';
+    const cols = buildings.map(b=>{
+      const r=OFFICE_RATES[b.id];
+      return {b,r,q:calculate(r,area,vat)};
+    });
+    if (cols.some(c=>!c.q)) return '';
+    const [first] = cols;
+    const row = (label,show,cls='') => `<tr class="${cls}"><th scope="row">${label}</th>${cols.map((c,i)=>'<td>'+show(c,i)+'</td>').join('')}</tr>`;
+    const gap = ({r,q},i) => {
+      if (!i) return 'Reference';
+      if (first.q.partial || q.partial || first.r.average || r.average) return 'Not comparable';
+      const diff = Math.round(((q.month[0]+q.month[1])-(first.q.month[0]+first.q.month[1]))*50)/100;
+      return diff===0 ? 'Same midpoint' : (diff<0?'−':'+')+dollars(Math.abs(diff));
+    };
+    const service = ({r,q})=>q.partial?'Pending · excluded':q.service===null?'Included':dollars(q.service)+' <small>('+dollars(r.service)+'/m²)</small>';
+    const warning = cols.map(({b,q,r})=> {
+      const info = [q.partial?'Rent only. Service charge and its VAT are missing.':'',r.average?'Reported average with service included. Confirm VAT treatment.':'',note(b)].filter(Boolean);
+      return info.length ? '<p class="cmp-alert"><b>'+b.name+'</b> · '+info.join(' ')+'</p>' : '';
+    }).join('');
+    const showFX = Number.isFinite(fx)&&fx>=1000&&fx<=100000;
+    return `<div class="cmp-sheet" style="--count:${cols.length}">
+      <table>
+      <caption>${fmt(area)} m² per building · USD · ${vat?'Assumed '+vat+'% VAT':'No VAT added'}</caption>
+      <thead><tr><th scope="col">Office</th>${cols.map(({b,r,q},i)=>`<th scope="col"><small>${'ABC'[i]} · ${q.partial?'Rent only':basis(r)}</small>${b.name}</th>`).join('')}</tr></thead>
+      <tbody>
+      ${row('Rate / m² / month',({r})=>rate(r))}
+      ${row('Monthly rent',({q})=>range(q.rent))}
+      ${row('Monthly service',service)}
+      ${row(vat?'Assumed VAT · '+vat+'%':'VAT',({q})=>vat?range(q.tax):'Not added')}
+      ${row('Monthly estimate',({q})=>range(q.month)+(q.partial?'<small>Rent only</small>':''),'cmp-total')}
+      ${row('12 months',({q})=>range(q.year))}
+      ${row('Monthly midpoint vs A',gap,'cmp-gap')}
+      ${showFX?row('Monthly · VND',({q})=>range(q.month,x=>fmt(Math.round(x*fx)))):''}
+      ${row('Price source',({r})=>source(r))}
+      </tbody></table>
+      ${warning}
+      <p>Midpoint differences use the average of each monthly range. A minus sign means lower than A. Differences are omitted for partial quotes and reported averages.</p>
+      <p>Rates checked ${OFFICE_REVIEWED}. ${showFX?'Planning rate '+fmt(fx)+' VND/USD. ':''}12 months assumes unchanged rates. Confirm chargeable area, availability, VAT and final terms with each landlord. Excludes deposit, fit-out, incentives, parking, utilities and overtime cooling.</p>
+    </div>`;
+  }
+  function initComparison() {
+    const byId = new Map(BUILDINGS.filter(b=>OFFICE_RATES[b.id]).map(b=>[b.id,b]));
+    const all = [...byId.values()];
+    const group = DISTRICTS.filter(([id])=>id!=='all').map(([id,label])=>({
+      label, options:all.filter(b=>b.district===id).sort((a,b)=>a.name.localeCompare(b.name))
+    }));
+    const dialog=document.createElement('dialog');
+    dialog.id='compare-dialog';
+    dialog.setAttribute('aria-labelledby','cmp-title');
+    dialog.innerHTML = `<div class="rent-head"><div><small>MAZEASY / OFFICE LEASING</small>
+      <h2 id="cmp-title">Compare quotes</h2></div><button type="button" aria-label="Close comparison">×</button></div>
+      <div class="cmp-inputs">
+        <label>Area per building (m²)<input id="cmp-size" type="number" min="1" max="100000" step="0.01" required></label>
+        <label>VAT for all buildings<select id="cmp-vat"><option value="0">Do not add VAT</option><option value="10">Add 10% VAT</option></select></label>
+        <button type="button" id="cmp-toggle">+ Add third building</button>
+      </div>
+      <div class="cmp-picks"></div>
+      <div id="cmp-results" aria-live="polite"></div>
+      <div class="cmp-actions"><span>Comparison only · Your floor and proposal stay unchanged.</span>
+      <button id="cmp-save" type="button">Download comparison ↓</button></div>`;
+    document.body.append(dialog);
+    const size=get('cmp-size'), tax=get('cmp-vat'), toggle=get('cmp-toggle'), picks=dialog.querySelector('.cmp-picks');
+    const result=get('cmp-results'), download=get('cmp-save');
+    let selection=[], lastArea=320;
+    function render() {
+      const valid = size.validity.valid;
+      const html = valid && comparison(selection.map(id=>byId.get(id)),size.valueAsNumber,Number(tax.value),fxValue());
+      download.disabled=!html;
+      result.innerHTML = html || '<p role="alert">Enter an area from 1 to 100,000 m² with up to two decimals.</p>';
+      if (html) lastArea=size.valueAsNumber;
+    }
+    function syncOptions() {
+      [...picks.querySelectorAll('select')].forEach((select,i)=>{
+        for (const opt of select.options) opt.disabled=opt.value!==selection[i] && selection.includes(opt.value);
+      });
+      render();
+    }
+    function selectors() {
+      picks.replaceChildren();
+      selection.forEach((id,i)=>{
+        const label=document.createElement('label');
+        label.textContent=i===0?'A · Reference building':'Building '+'ABC'[i];
+        const select=document.createElement('select');
+        for (const {label,options} of group) {
+          if (!options.length) continue;
+          const optgroup=document.createElement('optgroup');
+          optgroup.label=label;
+          for (const b of options) optgroup.append(new Option(b.name,b.id));
+          select.append(optgroup);
+        }
+        select.value=id;
+        select.onchange=()=>{
+          selection[i]=select.value;
+          syncOptions();
+        };
+        label.append(select);
+        picks.append(label);
+      });
+      toggle.textContent=selection.length===2?'+ Add third building':'− Remove building C';
+      syncOptions();
+    }
+    function open(ids,area,vat) {
+      selection=ids;
+      size.value=area;
+      tax.value=String(vat);
+      selectors();
+      dialog.showModal();
+      dialog.scrollTop=0;
+    }
+    size.oninput=render;
+    tax.onchange=render;
+    toggle.onclick=()=>{
+      if (selection.length===3) selection.pop();
+      else {
+        const a=byId.get(selection[0]);
+        const available=all.filter(b=>!selection.includes(b.id));
+        const next=available.find(b=>b.district===a.district) || available.find(b=>b.city===a.city) || available[0];
+        selection.push(next.id);
+      }
+      selectors();
+      if (selection.length===3) picks.querySelectorAll('select')[2].focus();
+    };
+    dialog.querySelector('.rent-head button').onclick=()=>dialog.close();
+    const browse=get('show-all-buildings');
+    const actions=document.createElement('div');
+    actions.className='cmp-launch';
+    browse.before(actions);
+    const compare=document.createElement('button');
+    compare.type='button';
+    compare.textContent='Compare quotes';
+    compare.className='cmp-open';
+    actions.append(compare,browse);
+    compare.onclick=()=>{
+      const visible=[...get('building-cards').children].map(el=>el.dataset.building);
+      const defaults=[...new Set([...visible,...byId.keys()])].slice(0,2);
+      open(selection.length?selection:defaults,lastArea,Number(tax.value));
+    };
+    get('rent-compare').onclick=()=>{
+      if (!get('rent-size').reportValidity()) return;
+      const b=popup.b;
+      const other=all.filter(x=>x.id!==b.id);
+      const preferred=other.find(x=>x.district===b.district) || other.find(x=>x.city===b.city) || other[0];
+      const ids=[...new Set([b.id,...selection,preferred.id])].slice(0,selection.length===3?3:2);
+      open(ids,get('rent-size').valueAsNumber,Number(get('rent-vat').value));
+    };
+    download.onclick=()=>{
+      if (!size.reportValidity() || download.disabled) return;
+      const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Mazeasy · Office comparison · ${fmt(size.valueAsNumber)} m²</title>
+      <style>body{margin:36px auto;padding:0 20px;max-width:1120px;color:#122944;font:15px/1.45 Arial}button{float:right;padding:10px}b,a{color:#1658ce}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}caption{text-align:left;padding-bottom:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid #d6e0ee}thead th,.cmp-total{background:#eef4ff;color:#1452b8;font-weight:bold}thead small,td small{display:block}p{font-size:13px;color:#415774}.cmp-alert{color:#834616}@media screen{.cmp-sheet{overflow:auto}}@media print{body{margin:0;font-size:11px;padding:0}button{display:none}tr{break-inside:avoid}th,td{padding:7px}p{font-size:11px}}</style>
+      <button onclick="window.print()">Print / Save PDF</button><b>mazeasy</b> · ${new Date().toLocaleDateString('en-GB')}
+      <h1>Preliminary office comparison</h1>${result.innerHTML}</html>`;
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      link.download='Mazeasy-Compare-'+selection.join('-')+'-'+size.valueAsNumber+'m2.html';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    };
+  }
   function init() {
     const slot = document.createElement('section');
     slot.id = 'workspace-rent';
@@ -100,6 +263,7 @@ const OfficeQuote = (() => {
     dialog.setAttribute('aria-labelledby','rent-heading');
     dialog.innerHTML = `<div class="rent-head"><div><small>MAZEASY / OFFICE LEASING</small>
       <h2 id="rent-heading">Preliminary rental quote</h2></div>
+      <button id="rent-compare" class="cmp-open" type="button">Compare quotes</button>
       <button type="button" aria-label="Close quote">×</button></div>
       <div class="rent-inputs"><label>Rental area (m²)<input id="rent-size" required type="number" min="1" max="100000" step="0.01"></label>
       <label>Rental VAT assumption<select id="rent-vat"><option value="0">Do not add VAT</option><option value="10">Add 10% VAT</option></select></label></div>
@@ -121,7 +285,8 @@ const OfficeQuote = (() => {
       refresh();
       updateWorkspace();
     };
-    dialog.querySelector('.rent-head button').onclick = () => dialog.close();
+    dialog.querySelector('[aria-label="Close quote"]').onclick = () => dialog.close();
+    initComparison();
     document.addEventListener('click',e=>{
       const btn = e.target.closest('[data-quote-area]');
       if (!btn) return;
@@ -146,5 +311,5 @@ const OfficeQuote = (() => {
     };
   }
   document.addEventListener('DOMContentLoaded',init);
-  return {card, compact, quick, calculate, proposal, setWorkspace};
+  return {card, compact, quick, calculate, comparison, proposal, setWorkspace};
 })();
